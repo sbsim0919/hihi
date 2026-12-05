@@ -1,0 +1,1381 @@
+/* ==========================================================================
+   한구절 묵상 & 365 성경통독 - 기본 스타일 & 테마/글씨크기 변수
+   ========================================================================== */
+
+:root {
+  /* 라이트 모드: 따뜻한 미색(아이보리) 종이 묵상집 톤 */
+  --bg-outer: #EFEAE0;
+  --bg-app: #FAF7F0;
+  --bg-surface: #FFFFFF;
+  --bg-surface-soft: #F3EDE2;
+  --bg-header: rgba(250, 247, 240, 0.94);
+  --bg-nav: rgba(255, 255, 255, 0.96);
+
+  --text-primary: #2B2520;
+  --text-secondary: #5E5349;
+  --text-muted: #8A7E72;
+
+  --accent: #8B6339;
+  --accent-soft: #F1E7D8;
+  --border: #E5DDD0;
+  --shadow-card: 0 4px 16px rgba(43, 37, 32, 0.05);
+  --shadow-shell: 0 0 32px rgba(43, 37, 32, 0.08);
+
+  /* 글씨 크기 기본값 (보통: md) */
+  --fs-title: 1.25rem;
+  --fs-body: 1rem;
+  --fs-verse: 1.0625rem;
+  --fs-note: 0.9375rem;
+  --lh-body: 1.75;
+
+  --app-max-width: 480px;
+  --header-height: 58px;
+  --nav-height: 64px;
+}
+
+/* 다크 모드: 밤에도 눈이 편안한 차분한 웜 다크 톤 */
+html[data-theme="dark"] {
+  --bg-outer: #100F0E;
+  --bg-app: #191714;
+  --bg-surface: #23201C;
+  --bg-surface-soft: #2C2823;
+  --bg-header: rgba(25, 23, 20, 0.94);
+  --bg-nav: rgba(35, 32, 28, 0.96);
+
+  --text-primary: #F1ECE4;
+  --text-secondary: #C8BFB3;
+  --text-muted: #968D82;
+
+  --accent: #D7B07E;
+  --accent-soft: #332B22;
+  --border: #36302A;
+  --shadow-card: 0 4px 18px rgba(0, 0, 0, 0.28);
+  --shadow-shell: 0 0 36px rgba(0, 0, 0, 0.45);
+}
+
+/* 글씨 크기 4단계 */
+html[data-font-size="sm"] {
+  --fs-title: 1.125rem;
+  --fs-body: 0.875rem;
+  --fs-verse: 0.9375rem;
+  --fs-note: 0.8125rem;
+  --lh-body: 1.65;
+}
+
+html[data-font-size="md"] {
+  --fs-title: 1.25rem;
+  --fs-body: 1rem;
+  --fs-verse: 1.0625rem;
+  --fs-note: 0.9375rem;
+  --lh-body: 1.75;
+}
+
+html[data-font-size="lg"] {
+  --fs-title: 1.4375rem;
+  --fs-body: 1.1875rem;
+  --fs-verse: 1.25rem;
+  --fs-note: 1.0625rem;
+  --lh-body: 1.8;
+}
+
+html[data-font-size="xl"] {
+  --fs-title: 1.625rem;
+  --fs-body: 1.375rem;
+  --fs-verse: 1.4375rem;
+  --fs-note: 1.1875rem;
+  --lh-body: 1.85;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background-color: var(--bg-outer);
+  color: var(--text-primary);
+  font-family: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* 모바일 퍼스트 + PC 중앙 정렬 앱 프레임 */
+.app-shell {
+  position: relative;
+  width: 100%;
+  max-width: var(--app-max-width);
+  min-height: 100dvh;
+  margin: 0 auto;
+  background-color: var(--bg-app);
+  box-shadow: var(--shadow-shell);
+  display: flex;
+  flex-direction: column;
+  transition: background-color 0.2s ease;
+}
+
+/* ==========================================================================
+   상단 바 (제목 + 글씨 크기 4단계 + 다크모드 버튼)
+   ========================================================================== */
+.top-bar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: var(--header-height);
+  background-color: var(--bg-header);
+  backdrop-filter: blur(8px);
+  border-bottom: 1px solid var(--border);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.top-bar-inner {
+  height: 100%;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.top-brand-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.brand-home-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  padding: 4px 2px;
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  border-radius: 6px;
+  transition: opacity 0.15s ease;
+}
+
+.youtube-link-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  text-decoration: none;
+  flex-shrink: 0;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+
+.youtube-link-btn:hover {
+  opacity: 0.88;
+}
+
+.youtube-link-btn:active {
+  transform: scale(0.93);
+}
+
+.brand-home-btn:active {
+  opacity: 0.75;
+}
+
+.brand-logo {
+  height: 28px;
+  width: auto;
+  max-width: 118px;
+  object-fit: contain;
+  display: block;
+}
+
+html[data-theme="light"] .logo-light {
+  display: block;
+}
+html[data-theme="light"] .logo-dark {
+  display: none;
+}
+html[data-theme="dark"] .logo-light {
+  display: none;
+}
+html[data-theme="dark"] .logo-dark {
+  display: block;
+}
+
+.top-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.font-size-group {
+  display: inline-flex;
+  align-items: center;
+  background-color: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.font-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1;
+  padding: 6px 7px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.font-btn:hover {
+  color: var(--text-primary);
+}
+
+.font-btn.is-active {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .font-btn.is-active {
+  color: #191714;
+}
+
+.theme-toggle-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.theme-toggle-btn:active {
+  transform: scale(0.95);
+}
+
+/* 라이트 모드에서는 달 아이콘(다크모드 전환용), 다크 모드에서는 해 아이콘 표시 */
+html[data-theme="light"] .icon-sun {
+  display: none;
+}
+html[data-theme="light"] .icon-moon {
+  display: block;
+}
+html[data-theme="dark"] .icon-sun {
+  display: block;
+}
+html[data-theme="dark"] .icon-moon {
+  display: none;
+}
+
+/* ==========================================================================
+   메인 콘텐츠 영역
+   ========================================================================== */
+.main-content {
+  flex: 1;
+  padding: 18px 16px calc(var(--nav-height) + 24px + env(safe-area-inset-bottom));
+}
+
+.tab-panel {
+  display: none;
+}
+
+.tab-panel.is-active {
+  display: block;
+  animation: fadeIn 0.18s ease-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  background-color: var(--accent-soft);
+  padding: 4px 10px;
+  border-radius: 999px;
+  margin-bottom: 12px;
+}
+
+.paper-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px 18px;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.card-eyebrow {
+  margin: 0 0 6px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+  letter-spacing: -0.01em;
+}
+
+.card-title {
+  margin: 0 0 12px;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+}
+
+.card-body {
+  margin: 0 0 16px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.verse-preview {
+  margin: 0 0 16px;
+  padding: 14px 16px;
+  background-color: var(--bg-surface-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  font-size: var(--fs-verse);
+  font-weight: 600;
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.verse-preview cite {
+  display: block;
+  margin-top: 6px;
+  font-style: normal;
+  font-size: 0.82em;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.card-note {
+  margin: 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+  font-size: var(--fs-note);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+  word-break: keep-all;
+}
+
+/* ==========================================================================
+   오늘의 큐티 - 날짜 이동 바 & 묵상 카드
+   ========================================================================== */
+.date-nav-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 6px 8px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+}
+
+.date-arrow-btn {
+  appearance: none;
+  border: none;
+  background-color: var(--bg-surface-soft);
+  color: var(--text-primary);
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.date-arrow-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.date-picker-label {
+  position: relative;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  border-radius: 10px;
+  cursor: pointer;
+  padding: 0 8px;
+}
+
+.date-picker-label:hover {
+  background-color: var(--bg-surface-soft);
+}
+
+.date-display-text {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.date-input-hidden {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.today-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+  white-space: nowrap;
+  transition: opacity 0.15s ease;
+}
+
+.today-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.notice-banner {
+  margin-bottom: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+}
+
+.qt-cards-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.qt-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.qt-day-badge {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.qt-day-badge.is-sunday {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .qt-day-badge.is-sunday {
+  color: #191714;
+}
+
+.qt-ref-pill {
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.qt-card-body-pre {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.qt-verse-box {
+  margin: 10px 0 0;
+  padding: 14px 16px;
+  background-color: var(--bg-surface-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 12px 12px 0;
+  font-size: var(--fs-verse);
+  font-weight: 600;
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.qt-blank-box {
+  margin-top: 8px;
+  padding: 14px 15px;
+  background-color: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.qt-hint-pill {
+  display: inline-block;
+  margin-top: 10px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  background-color: var(--bg-surface-soft);
+  padding: 5px 10px;
+  border-radius: 8px;
+}
+
+.qt-list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.qt-list-item {
+  padding: 12px 14px;
+  background-color: var(--bg-surface-soft);
+  border-radius: 12px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.qt-prayer-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+/* ==========================================================================
+   참여형 입력 영역 (필사 · 빈칸 채우기 · 묵상노트 · 완료 버튼)
+   ========================================================================== */
+.card-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.card-header-row .card-eyebrow {
+  margin: 0;
+}
+
+.save-status {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--accent);
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.save-status.is-visible {
+  opacity: 1;
+}
+
+.copy-guide-verse {
+  margin: 6px 0 10px;
+  padding: 12px 14px;
+  background-color: var(--bg-surface-soft);
+  border-radius: 10px;
+  font-size: var(--fs-note);
+  line-height: var(--lh-body);
+  color: var(--text-muted);
+  white-space: pre-line;
+  word-break: keep-all;
+  user-select: none;
+}
+
+.qt-textarea {
+  width: 100%;
+  min-height: 104px;
+  margin-top: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  resize: vertical;
+  transition: border-color 0.15s ease, background-color 0.2s ease;
+}
+
+.qt-textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+
+.qt-textarea::placeholder {
+  color: var(--text-muted);
+  opacity: 0.75;
+}
+
+.copy-footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.char-count {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.pill-toggle-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.pill-toggle-btn.is-done {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .pill-toggle-btn.is-done {
+  color: #191714;
+}
+
+.blank-inline-input {
+  display: inline-block;
+  vertical-align: baseline;
+  min-width: 58px;
+  max-width: 150px;
+  padding: 2px 8px;
+  margin: 2px 3px;
+  border: none;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 6px 6px 0 0;
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: var(--fs-body);
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.4;
+}
+
+.blank-inline-input:focus {
+  outline: none;
+  background-color: var(--accent-soft);
+}
+
+.qt-complete-wrap {
+  margin-top: 4px;
+}
+
+.qt-complete-btn {
+  width: 100%;
+  appearance: none;
+  border: 1.5px solid var(--accent);
+  background-color: var(--bg-surface);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 700;
+  padding: 15px 18px;
+  border-radius: 14px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.qt-complete-btn:active {
+  transform: scale(0.99);
+}
+
+.qt-complete-btn.is-completed {
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .qt-complete-btn.is-completed {
+  color: #191714;
+}
+
+/* ==========================================================================
+   내 묵상노트 (캘린더 · 요약 · 날짜별 기록 미리보기)
+   ========================================================================== */
+.notes-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.notes-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.summary-stat-box {
+  background-color: var(--bg-surface-soft);
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+}
+
+.summary-stat-num {
+  display: block;
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: var(--accent);
+  line-height: 1.2;
+}
+
+.summary-stat-label {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.calendar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.calendar-month-title {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  margin-bottom: 6px;
+}
+
+.calendar-weekdays span {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  padding: 4px 0;
+}
+
+.calendar-weekdays span.is-sun {
+  color: #B85C4F;
+}
+
+.calendar-weekdays span.is-sat {
+  color: #5C7A99;
+}
+
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.calendar-cell-empty {
+  height: 44px;
+}
+
+.calendar-day {
+  position: relative;
+  appearance: none;
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--text-primary);
+  font-family: inherit;
+  height: 44px;
+  border-radius: 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.calendar-day:hover:not(:disabled) {
+  background-color: var(--bg-surface-soft);
+}
+
+.calendar-day:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.calendar-day.is-today {
+  background-color: var(--bg-surface-soft);
+  font-weight: 800;
+}
+
+.calendar-day.is-selected {
+  border-color: var(--accent);
+  background-color: var(--accent-soft);
+}
+
+.calendar-day-num {
+  font-size: 0.875rem;
+  font-weight: 600;
+  line-height: 1;
+}
+
+.calendar-day-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: transparent;
+}
+
+.calendar-day.has-activity .calendar-day-dot {
+  background-color: var(--text-muted);
+}
+
+.calendar-day.is-completed .calendar-day-dot {
+  background-color: var(--accent);
+}
+
+.calendar-legend {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 14px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.legend-dot.is-completed {
+  background-color: var(--accent);
+}
+
+.legend-dot.is-activity {
+  background-color: var(--text-muted);
+}
+
+.detail-badges-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+
+.detail-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--bg-surface-soft);
+  color: var(--text-secondary);
+}
+
+.detail-badge.is-done {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.detail-block {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background-color: var(--bg-surface-soft);
+  border-radius: 12px;
+}
+
+.detail-block-label {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.detail-block-text {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.open-qt-btn {
+  width: 100%;
+  margin-top: 14px;
+  appearance: none;
+  border: none;
+  background-color: var(--accent);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  padding: 13px 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+html[data-theme="dark"] .open-qt-btn {
+  color: #191714;
+}
+
+.open-qt-btn:active {
+  opacity: 0.85;
+}
+
+/* ==========================================================================
+   365 성경통독 (진행률 · 일차/권장 선택 · 개역개정 링크 · 성경 절)
+   ========================================================================== */
+.bible-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.bible-progress-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bible-progress-text {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.bible-reset-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 9px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+}
+
+.bible-reset-btn:hover:not(:disabled) {
+  color: #B85C4F;
+  border-color: #B85C4F;
+}
+
+.bible-reset-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.progress-track {
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  background-color: var(--bg-surface-soft);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent);
+  transition: width 0.25s ease;
+}
+
+.bible-mode-switch {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  margin-top: 12px;
+  padding: 3px;
+  background-color: var(--bg-surface-soft);
+  border-radius: 12px;
+}
+
+.bible-mode-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.bible-mode-btn.is-active {
+  background-color: var(--bg-surface);
+  color: var(--accent);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.bible-select-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.bible-browse-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 8px 10px;
+  box-shadow: var(--shadow-card);
+}
+
+.bible-browse-bar[hidden],
+#biblePlanControls[hidden] {
+  display: none;
+}
+
+.bible-select {
+  width: 100%;
+  appearance: auto;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.bible-select.is-chap {
+  width: 112px;
+  flex-shrink: 0;
+}
+
+.bible-chapter-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.bible-chapter-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.bskorea-link-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease;
+}
+
+.bskorea-link-btn:hover {
+  opacity: 0.85;
+}
+
+.bible-verses-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.bible-verse-row {
+  margin: 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.bible-verse-num {
+  display: inline-block;
+  min-width: 1.5em;
+  margin-right: 4px;
+  font-size: 0.78em;
+  font-weight: 800;
+  color: var(--accent);
+  vertical-align: baseline;
+}
+
+.bible-browse-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.bible-browse-nav-btn {
+  flex: 1;
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.875rem;
+  font-weight: 700;
+  padding: 12px 14px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.bible-browse-nav-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+/* ==========================================================================
+   확인 모달 (통독 초기화)
+   ========================================================================== */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(20, 17, 14, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  width: 100%;
+  max-width: 360px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 22px 20px 18px;
+  box-shadow: 0 12px 36px rgba(0, 0, 0, 0.25);
+}
+
+.modal-title {
+  margin: 0 0 8px;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.modal-desc {
+  margin: 0 0 18px;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.modal-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 700;
+  padding: 11px 12px;
+  border-radius: 12px;
+  cursor: pointer;
+}
+
+.modal-btn-cancel {
+  background-color: var(--bg-surface-soft);
+  color: var(--text-secondary);
+}
+
+.modal-btn-danger {
+  background-color: #B85C4F;
+  border-color: #B85C4F;
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   하단 3탭 내비게이션
+   ========================================================================== */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: var(--app-max-width);
+  height: calc(var(--nav-height) + env(safe-area-inset-bottom));
+  padding-bottom: env(safe-area-inset-bottom);
+  background-color: var(--bg-nav);
+  backdrop-filter: blur(8px);
+  border-top: 1px solid var(--border);
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  z-index: 20;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.nav-tab {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px 4px;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.nav-tab span {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.nav-tab.is-active {
+  color: var(--accent);
+}
+
+.nav-tab:active {
+  opacity: 0.75;
+}
+
+/* 아주 작은 모바일 화면(380px 이하) 대응 */
+@media (max-width: 380px) {
+  .top-brand-group {
+    gap: 3px;
+  }
+  .brand-logo {
+    height: 21px;
+    max-width: 88px;
+  }
+  .youtube-link-btn {
+    width: 26px;
+    height: 26px;
+  }
+  .font-btn {
+    font-size: 0.66rem;
+    padding: 5px 4px;
+  }
+}
