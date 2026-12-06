@@ -1,0 +1,105 @@
+import { showToast } from "./utils.js";
+
+export const STORAGE_KEYS = {
+  theme: "qt_app_theme",
+  fontSize: "qt_app_font_size",
+  activeTab: "qt_app_active_tab",
+  records: "qt_app_records_v1",
+  bibleDone: "qt_app_bible_done_v1"
+};
+
+let warnedStorageError = false;
+
+export function readStorage(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value !== null ? value : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch {
+    if (!warnedStorageError) {
+      warnedStorageError = true;
+      showToast("브라우저 저장 공간이 부족하거나 제한되어 기록이 저장되지 않을 수 있습니다.");
+    }
+    return false;
+  }
+}
+
+export function loadAllRecords() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.records);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+export function persistRecords(records) {
+  return writeStorage(STORAGE_KEYS.records, JSON.stringify(records));
+}
+
+export function getRecord(records, dateStr) {
+  const base = records[dateStr] || {};
+  return {
+    copyText: typeof base.copyText === "string" ? base.copyText : "",
+    copyDone: Boolean(base.copyDone),
+    blanks: Array.isArray(base.blanks) ? base.blanks : [],
+    noteText: typeof base.noteText === "string" ? base.noteText : "",
+    sermonNoteText: typeof base.sermonNoteText === "string" ? base.sermonNoteText : "",
+    completed: Boolean(base.completed),
+    updatedAt: base.updatedAt || null
+  };
+}
+
+export function updateRecord(records, dateStr, patch) {
+  const next = {
+    ...getRecord(records, dateStr),
+    ...patch,
+    updatedAt: new Date().toISOString()
+  };
+  records[dateStr] = next;
+  persistRecords(records);
+  return next;
+}
+
+export function loadBibleDoneSet() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.bibleDone);
+    if (!raw) return new Set();
+    const arr = JSON.parse(raw);
+    return Array.isArray(arr) ? new Set(arr.map(Number)) : new Set();
+  } catch {
+    return new Set();
+  }
+}
+
+export function saveBibleDoneSet(bibleDoneSet) {
+  return writeStorage(
+    STORAGE_KEYS.bibleDone,
+    JSON.stringify([...bibleDoneSet].sort((a, b) => a - b))
+  );
+}
+
+export function hasAnyRecordActivity(rec) {
+  if (!rec) return false;
+  const hasBlanks =
+    Array.isArray(rec.blanks) &&
+    rec.blanks.some((b) => String(b || "").trim().length > 0);
+  return Boolean(
+    rec.completed ||
+      rec.copyDone ||
+      (rec.copyText && rec.copyText.trim()) ||
+      (rec.noteText && rec.noteText.trim()) ||
+      (rec.sermonNoteText && rec.sermonNoteText.trim()) ||
+      hasBlanks
+  );
+}

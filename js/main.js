@@ -1,0 +1,185 @@
+import { getTodayLocalIso } from "./utils.js";
+import {
+  STORAGE_KEYS,
+  readStorage,
+  writeStorage,
+  loadAllRecords,
+  loadBibleDoneSet
+} from "./storage.js";
+import { createQtModule } from "./qt.js";
+import { createNotesModule } from "./notes.js";
+import { createBibleModule } from "./bible.js";
+
+const VALID_THEMES = ["light", "dark"];
+const VALID_FONT_SIZES = ["sm", "md", "lg", "xl"];
+const FONT_SIZE_LABELS = {
+  sm: "작게",
+  md: "보통",
+  lg: "크게",
+  xl: "아주크게"
+};
+const VALID_TABS = ["qt", "bible", "notes"];
+
+const htmlEl = document.documentElement;
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+const brandHomeBtn = document.getElementById("brandHomeBtn");
+const fontDecBtn = document.getElementById("fontDecBtn");
+const fontIncBtn = document.getElementById("fontIncBtn");
+const fontSizeLabel = document.getElementById("fontSizeLabel");
+const themeToggleBtn = document.getElementById("themeToggleBtn");
+const navTabs = document.querySelectorAll(".nav-tab");
+const tabPanels = document.querySelectorAll(".tab-panel");
+
+const state = {
+  qtEntries: [],
+  currentDateIndex: 0,
+  qtRecords: loadAllRecords(),
+  calendarMonthIndex: 1,
+  selectedCalendarDate: getTodayLocalIso(),
+  bibleMeta: [],
+  readingPlanDays: [],
+  bibleDoneSet: loadBibleDoneSet(),
+  bibleMode: "plan",
+  currentPlanDay: 1,
+  browseBookIdx: 0,
+  browseChapter: 1
+};
+
+const qtModule = createQtModule(state);
+const bibleModule = createBibleModule(state);
+const notesModule = createNotesModule(
+  state,
+  (dateStr) => {
+    qtModule.openDate(dateStr);
+    applyTab("qt");
+  },
+  () => {
+    qtModule.renderCurrentQt();
+    bibleModule.populateBibleSelectors();
+    bibleModule.renderBibleTab();
+  }
+);
+
+function applyTheme(theme) {
+  const safeTheme = VALID_THEMES.includes(theme) ? theme : "light";
+  htmlEl.setAttribute("data-theme", safeTheme);
+
+  const isDark = safeTheme === "dark";
+  themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+  themeToggleBtn.setAttribute(
+    "aria-label",
+    isDark ? "라이트 모드로 전환" : "다크 모드로 전환"
+  );
+
+  if (themeColorMeta) {
+    themeColorMeta.setAttribute("content", isDark ? "#191714" : "#FAF7F0");
+  }
+
+  writeStorage(STORAGE_KEYS.theme, safeTheme);
+}
+
+function applyFontSize(size) {
+  const safeSize = VALID_FONT_SIZES.includes(size) ? size : "md";
+  const idx = VALID_FONT_SIZES.indexOf(safeSize);
+  htmlEl.setAttribute("data-font-size", safeSize);
+
+  if (fontSizeLabel) {
+    fontSizeLabel.textContent = FONT_SIZE_LABELS[safeSize] || "보통";
+  }
+  if (fontDecBtn) fontDecBtn.disabled = idx <= 0;
+  if (fontIncBtn) fontIncBtn.disabled = idx >= VALID_FONT_SIZES.length - 1;
+
+  writeStorage(STORAGE_KEYS.fontSize, safeSize);
+}
+
+function applyTab(tabName) {
+  const safeTab = VALID_TABS.includes(tabName) ? tabName : "qt";
+
+  navTabs.forEach((tab) => {
+    const isSelected = tab.dataset.tab === safeTab;
+    tab.classList.toggle("is-active", isSelected);
+    tab.setAttribute("aria-selected", String(isSelected));
+  });
+
+  tabPanels.forEach((panel) => {
+    const isSelected = panel.id === `panel-${safeTab}`;
+    panel.classList.toggle("is-active", isSelected);
+    panel.hidden = !isSelected;
+  });
+
+  writeStorage(STORAGE_KEYS.activeTab, safeTab);
+
+  if (safeTab === "notes") {
+    notesModule.renderNotesTab();
+  } else if (safeTab === "bible") {
+    bibleModule.ensureBibleLoaded();
+  }
+}
+
+if (brandHomeBtn) {
+  brandHomeBtn.addEventListener("click", () => {
+    applyTab("qt");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  });
+}
+
+if (fontDecBtn) {
+  fontDecBtn.addEventListener("click", () => {
+    const current = htmlEl.getAttribute("data-font-size") || "md";
+    const idx = VALID_FONT_SIZES.indexOf(current);
+    if (idx > 0) applyFontSize(VALID_FONT_SIZES[idx - 1]);
+  });
+}
+
+if (fontIncBtn) {
+  fontIncBtn.addEventListener("click", () => {
+    const current = htmlEl.getAttribute("data-font-size") || "md";
+    const idx = VALID_FONT_SIZES.indexOf(current);
+    if (idx < VALID_FONT_SIZES.length - 1) applyFontSize(VALID_FONT_SIZES[idx + 1]);
+  });
+}
+
+themeToggleBtn.addEventListener("click", () => {
+  const currentTheme = htmlEl.getAttribute("data-theme");
+  applyTheme(currentTheme === "dark" ? "light" : "dark");
+});
+
+navTabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    applyTab(tab.dataset.tab);
+  });
+});
+
+// 자정 경과 시 오늘 날짜 자동 갱신
+let lastKnownTodayIso = getTodayLocalIso();
+function refreshIfDateChanged() {
+  const nowIso = getTodayLocalIso();
+  if (nowIso !== lastKnownTodayIso) {
+    lastKnownTodayIso = nowIso;
+    state.selectedCalendarDate = nowIso;
+    qtModule.renderCurrentQt();
+    notesModule.renderNotesTab();
+  }
+}
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    refreshIfDateChanged();
+  }
+});
+window.addEventListener("focus", refreshIfDateChanged);
+
+// PWA 서비스 워커 등록
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+
+// 초기 설정 복원 및 데이터 로드
+applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
+applyFontSize(readStorage(STORAGE_KEYS.fontSize, "md"));
+applyTab(readStorage(STORAGE_KEYS.activeTab, "qt"));
+qtModule.loadQtData(() => {
+  notesModule.renderNotesTab();
+});

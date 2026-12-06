@@ -125,7 +125,6 @@ body {
   position: sticky;
   top: 0;
   z-index: 20;
-  height: var(--header-height);
   background-color: var(--bg-header);
   backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--border);
@@ -133,7 +132,7 @@ body {
 }
 
 .top-bar-inner {
-  height: 100%;
+  height: 52px;
   padding: 0 12px;
   display: flex;
   align-items: center;
@@ -167,8 +166,8 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 30px;
-  height: 30px;
+  width: 34px;
+  height: 36px;
   border-radius: 8px;
   text-decoration: none;
   flex-shrink: 0;
@@ -214,43 +213,51 @@ html[data-theme="dark"] .logo-dark {
   gap: 6px;
 }
 
-.font-size-group {
+.font-size-stepper {
   display: inline-flex;
   align-items: center;
   background-color: var(--bg-surface-soft);
   border: 1px solid var(--border);
   border-radius: 999px;
   padding: 2px;
-  gap: 2px;
+  gap: 1px;
 }
 
-.font-btn {
+.font-step-btn {
   appearance: none;
   border: none;
   background: transparent;
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.72rem;
-  font-weight: 600;
+  font-size: 0.78rem;
+  font-weight: 700;
   line-height: 1;
-  padding: 6px 7px;
+  min-width: 32px;
+  height: 30px;
+  padding: 0 7px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.15s ease, color 0.15s ease;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
 }
 
-.font-btn:hover {
-  color: var(--text-primary);
+.font-step-btn:hover:not(:disabled) {
+  background-color: var(--bg-surface);
 }
 
-.font-btn.is-active {
-  background-color: var(--accent);
-  color: #FFFFFF;
+.font-step-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
 }
 
-html[data-theme="dark"] .font-btn.is-active {
-  color: #191714;
+.font-step-label {
+  min-width: 44px;
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  user-select: none;
 }
 
 .theme-toggle-btn {
@@ -258,8 +265,8 @@ html[data-theme="dark"] .font-btn.is-active {
   border: 1px solid var(--border);
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  width: 34px;
-  height: 34px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
@@ -292,7 +299,7 @@ html[data-theme="dark"] .icon-moon {
    ========================================================================== */
 .main-content {
   flex: 1;
-  padding: 18px 16px calc(var(--nav-height) + 24px + env(safe-area-inset-bottom));
+  padding: 16px 16px 36px;
 }
 
 .tab-panel {
@@ -413,8 +420,8 @@ html[data-theme="dark"] .icon-moon {
   border: none;
   background-color: var(--bg-surface-soft);
   color: var(--text-primary);
-  width: 36px;
-  height: 36px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
@@ -538,10 +545,17 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 .qt-card-body-pre {
   margin: 0;
   font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  line-height: 1.82;
   color: var(--text-secondary);
   white-space: pre-line;
   word-break: keep-all;
+}
+
+.qt-sub-heading {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .qt-verse-box {
@@ -565,7 +579,7 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
   border: 1px solid var(--border);
   border-radius: 12px;
   font-size: var(--fs-body);
-  line-height: var(--lh-body);
+  line-height: 2.2;
   color: var(--text-primary);
   white-space: pre-line;
   word-break: keep-all;
@@ -662,7 +676,8 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
   font-family: inherit;
   font-size: var(--fs-body);
   line-height: var(--lh-body);
-  resize: vertical;
+  resize: none;
+  overflow: hidden;
   transition: border-color 0.15s ease, background-color 0.2s ease;
 }
 
@@ -716,10 +731,10 @@ html[data-theme="dark"] .pill-toggle-btn.is-done {
 .blank-inline-input {
   display: inline-block;
   vertical-align: baseline;
-  min-width: 58px;
-  max-width: 150px;
-  padding: 2px 8px;
-  margin: 2px 3px;
+  min-width: 64px;
+  max-width: 100%;
+  padding: 4px 8px;
+  margin: 4px 3px;
   border: none;
   border-bottom: 2px solid var(--accent);
   border-radius: 6px 6px 0 0;
@@ -1020,6 +1035,36 @@ html[data-theme="dark"] .open-qt-btn {
   opacity: 0.85;
 }
 
+.backup-actions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+
+.backup-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  padding: 11px 12px;
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.backup-btn.is-secondary {
+  background-color: var(--bg-surface-soft);
+  color: var(--text-secondary);
+}
+
+.backup-btn:active {
+  opacity: 0.8;
+}
+
 /* ==========================================================================
    365 성경통독 (진행률 · 일차/권장 선택 · 개역개정 링크 · 성경 절)
    ========================================================================== */
@@ -1049,8 +1094,10 @@ html[data-theme="dark"] .open-qt-btn {
   font-family: inherit;
   font-size: 0.72rem;
   font-weight: 700;
-  padding: 4px 9px;
+  padding: 4px 10px;
   border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
@@ -1310,51 +1357,64 @@ html[data-theme="dark"] .open-qt-btn {
   color: #FFFFFF;
 }
 
-/* ==========================================================================
-   하단 3탭 내비게이션
-   ========================================================================== */
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
+.bible-next-day-btn {
   width: 100%;
-  max-width: var(--app-max-width);
-  height: calc(var(--nav-height) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background-color: var(--bg-nav);
-  backdrop-filter: blur(8px);
+  margin-top: 10px;
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  padding: 13px 16px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.bible-next-day-btn:hover {
+  background-color: var(--accent-soft);
+}
+
+/* ==========================================================================
+   상단 3탭 내비게이션 (위례교회 로고 아래)
+   ========================================================================== */
+.top-nav {
+  width: 100%;
   border-top: 1px solid var(--border);
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  z-index: 20;
+  background-color: var(--bg-header);
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
 .nav-tab {
   appearance: none;
   border: none;
+  border-bottom: 2.5px solid transparent;
   background: transparent;
   color: var(--text-muted);
   font-family: inherit;
+  height: 44px;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
-  padding: 6px 4px;
+  padding: 0 6px;
   cursor: pointer;
-  transition: color 0.15s ease;
+  transition: color 0.15s ease, border-color 0.15s ease;
 }
 
 .nav-tab span {
-  font-size: 0.75rem;
-  font-weight: 600;
+  font-size: 0.875rem;
+  font-weight: 700;
   letter-spacing: -0.02em;
+  white-space: nowrap;
 }
 
 .nav-tab.is-active {
   color: var(--accent);
+  border-bottom-color: var(--accent);
 }
 
 .nav-tab:active {
@@ -1364,18 +1424,118 @@ html[data-theme="dark"] .open-qt-btn {
 /* 아주 작은 모바일 화면(380px 이하) 대응 */
 @media (max-width: 380px) {
   .top-brand-group {
-    gap: 3px;
+    gap: 4px;
   }
   .brand-logo {
-    height: 21px;
-    max-width: 88px;
+    height: 22px;
+    max-width: 96px;
   }
   .youtube-link-btn {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
   }
-  .font-btn {
-    font-size: 0.66rem;
-    padding: 5px 4px;
+  .font-step-btn {
+    min-width: 28px;
+    padding: 0 5px;
+    font-size: 0.74rem;
   }
+  .font-step-label {
+    min-width: 38px;
+    font-size: 0.7rem;
+  }
+}
+
+.qt-done-pill {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .qt-done-pill {
+  color: #191714;
+}
+
+.qt-done-pill[hidden] {
+  display: none;
+}
+
+.copy-verse-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.copy-verse-btn:hover {
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.copy-progress-track {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background-color: var(--bg-surface-soft);
+  overflow: hidden;
+  margin-top: 8px;
+}
+
+.copy-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background-color: var(--accent);
+  transition: width 0.15s ease;
+}
+
+.streak-pill {
+  display: inline-block;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+}
+
+.bible-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.app-toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  z-index: 60;
+  max-width: calc(100% - 32px);
+  padding: 10px 16px;
+  border-radius: 999px;
+  background-color: var(--text-primary);
+  color: var(--bg-app);
+  font-size: 0.84rem;
+  font-weight: 600;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s ease, transform 0.18s ease;
+}
+
+.app-toast.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
 }
