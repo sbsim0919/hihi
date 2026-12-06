@@ -1580,16 +1580,25 @@ html[data-theme="dark"] .qt-done-pill {
 }
 
 /* ==========================================================================
-   홈 화면 추가 안내 배너 (로고와 3탭 사이 슬림 알림 띠)
+   홈 화면 추가 안내 배너 (위례교회 초록 톤 띠 + 빨간 안내 배지)
    ========================================================================== */
 .install-banner {
   width: 100%;
-  padding: 9px 12px;
-  border-top: 1px solid var(--border);
-  background-color: var(--accent-soft);
+  padding: 10px 12px;
+  border-top: 1px solid #C2DFCD;
+  border-bottom: 1px solid #C2DFCD;
+  border-left: 4px solid #2A6F43;
+  background-color: #EAF5EE;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
+}
+
+html[data-theme="dark"] .install-banner {
+  border-top-color: #2E4B39;
+  border-bottom-color: #2E4B39;
+  border-left-color: #59B37A;
+  background-color: #1A2B21;
 }
 
 .install-banner[hidden] {
@@ -1599,37 +1608,40 @@ html[data-theme="dark"] .qt-done-pill {
 .install-banner-main {
   display: flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 
 .install-badge {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 2px 7px;
+  gap: 4px;
+  padding: 3px 8px;
   border-radius: 999px;
-  background-color: var(--accent);
+  background-color: #D93829;
   color: #FFFFFF;
-  font-size: 0.7rem;
+  font-size: 0.72rem;
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
-}
-
-html[data-theme="dark"] .install-badge {
-  color: #191714;
+  box-shadow: 0 2px 6px rgba(217, 56, 41, 0.25);
 }
 
 .install-banner-text {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
+  font-weight: 600;
   line-height: 1.4;
   color: var(--text-primary);
   word-break: keep-all;
 }
 
 .install-banner-text strong {
-  color: var(--accent);
+  color: #1E5A32;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .install-banner-text strong {
+  color: #77D999;
 }
 
 .install-banner-actions {
