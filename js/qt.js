@@ -97,8 +97,8 @@ export function createQtModule(state, onOpenPassage) {
             <span class="qt-day-badge is-sunday">주일 가정예배</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
-          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 본문 전체 읽기">
-            ${escapeHtml(entry.passage_ref || "")} 전체 읽기 →
+          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 오늘의 본문 읽기">
+            오늘의 본문 읽기 →
           </button>
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "주일 가정예배")}</h2>
@@ -166,8 +166,8 @@ export function createQtModule(state, onOpenPassage) {
             <span class="qt-day-badge is-sunday">주일 말씀 묵상</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
-          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 본문 전체 읽기">
-            오늘의 본문 · ${escapeHtml(entry.passage_ref || "")} 전체 읽기 →
+          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 오늘의 본문 읽기">
+            오늘의 본문 읽기 →
           </button>
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "")}</h2>
@@ -221,8 +221,8 @@ export function createQtModule(state, onOpenPassage) {
             <span class="qt-day-badge">${escapeHtml(formatKoreanDate(entry))}</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
-          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 본문 전체 읽기">
-            오늘의 본문 · ${escapeHtml(entry.passage_ref || "")} 전체 읽기 →
+          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 오늘의 본문 읽기">
+            오늘의 본문 읽기 →
           </button>
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "")}</h2>
