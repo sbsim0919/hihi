@@ -138,8 +138,15 @@
           <!-- 상단 통독률 + 모드 전환 -->
           <article class="paper-card bible-progress-card">
             <div class="card-header-row">
-              <p class="card-eyebrow">365 성경통독 · 개역한글판</p>
-              <button type="button" id="bibleResetBtn" class="bible-reset-btn" disabled>초기화</button>
+              <p class="card-eyebrow">성경통독 · 개역한글판</p>
+              <div class="bible-card-top-actions">
+                <button type="button" id="openNewPlanBtn" class="bible-new-plan-btn">+ 새 통독</button>
+                <button type="button" id="bibleResetBtn" class="bible-reset-btn" disabled>초기화</button>
+              </div>
+            </div>
+            <div id="biblePlanSelectRow" class="bible-plan-select-row">
+              <select id="biblePlanSelect" class="bible-select" aria-label="성경통독표 선택"></select>
+              <button type="button" id="deleteCustomPlanBtn" class="bible-delete-plan-btn" hidden>삭제</button>
             </div>
             <div class="bible-progress-summary">
               <span id="bibleProgressCount" class="bible-progress-count">0 / 365일 완료</span>
@@ -150,7 +157,7 @@
             </div>
 
             <div class="bible-mode-switch" role="group" aria-label="성경 읽기 방식">
-              <button type="button" id="bibleModePlanBtn" class="bible-mode-btn is-active" aria-pressed="true">365일 통독표</button>
+              <button type="button" id="bibleModePlanBtn" class="bible-mode-btn is-active" aria-pressed="true">통독표 읽기</button>
               <button type="button" id="bibleModeBrowseBtn" class="bible-mode-btn" aria-pressed="false">성경 바로 찾기</button>
             </div>
           </article>
@@ -259,6 +266,51 @@
       <div class="modal-actions">
         <button type="button" id="cancelResetBtn" class="modal-btn modal-btn-cancel">취소</button>
         <button type="button" id="confirmResetBtn" class="modal-btn modal-btn-danger">초기화하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 새 성경통독 만들기 모달 -->
+  <div id="newPlanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newPlanModalTitle" hidden>
+    <div class="modal-card new-plan-modal-card">
+      <h2 id="newPlanModalTitle" class="modal-title">새 성경통독 만들기</h2>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="newPlanScopeSelect">읽을 범위</label>
+        <select id="newPlanScopeSelect" class="bible-select">
+          <option value="all">성경 전체 (66권 · 1,189장)</option>
+          <option value="ot">구약 전체 (39권 · 929장)</option>
+          <option value="nt">신약 전체 (27권 · 260장)</option>
+          <option value="gospels">복음서 (마태~요한 · 89장)</option>
+          <option value="psalms_proverbs">시편·잠언 (181장)</option>
+        </select>
+      </div>
+
+      <div class="new-plan-field">
+        <span class="new-plan-label">목표 기간 (일수)</span>
+        <div class="plan-days-presets" role="group" aria-label="목표 기간 빠른 선택">
+          <button type="button" class="plan-day-preset-btn" data-days="30">30일</button>
+          <button type="button" class="plan-day-preset-btn" data-days="60">60일</button>
+          <button type="button" class="plan-day-preset-btn is-active" data-days="90">90일</button>
+          <button type="button" class="plan-day-preset-btn" data-days="180">180일</button>
+          <button type="button" class="plan-day-preset-btn" data-days="365">365일</button>
+        </div>
+        <div class="plan-days-custom-row">
+          <input type="number" id="newPlanDaysInput" class="plan-days-input" min="1" max="365" value="90" aria-label="목표 일수 직접 입력" />
+          <span class="plan-days-unit">일 동안 읽기</span>
+        </div>
+      </div>
+
+      <div id="newPlanPreviewBox" class="new-plan-preview">총 1,189장 · 하루 약 13.2장씩</div>
+
+      <div class="new-plan-field">
+        <label class="new-plan-label" for="newPlanTitleInput">통독표 이름</label>
+        <input type="text" id="newPlanTitleInput" class="plan-title-input" maxlength="40" placeholder="예: 성경 전체 90일 통독" />
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" id="cancelNewPlanBtn" class="modal-btn modal-btn-cancel">취소</button>
+        <button type="button" id="createNewPlanBtn" class="modal-btn modal-btn-primary">통독 시작하기</button>
       </div>
     </div>
   </div>

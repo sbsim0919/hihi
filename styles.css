@@ -1134,6 +1134,59 @@ html[data-theme="dark"] .open-qt-btn {
   gap: 14px;
 }
 
+.bible-card-top-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.bible-new-plan-btn {
+  appearance: none;
+  border: 1px solid var(--accent);
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+
+.bible-new-plan-btn:hover {
+  opacity: 0.85;
+}
+
+.bible-plan-select-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.bible-delete-plan-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: #B85C4F;
+  font-family: inherit;
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 8px 10px;
+  border-radius: 10px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+
+.bible-delete-plan-btn[hidden] {
+  display: none;
+}
+
 .bible-progress-summary {
   display: flex;
   align-items: baseline;
@@ -1425,6 +1478,103 @@ html[data-theme="dark"] .open-qt-btn {
   background-color: #B85C4F;
   border-color: #B85C4F;
   color: #FFFFFF;
+}
+
+.modal-btn-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .modal-btn-primary {
+  color: #191714;
+}
+
+.new-plan-modal-card {
+  max-width: 400px;
+}
+
+.new-plan-field {
+  margin-bottom: 14px;
+}
+
+.new-plan-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.plan-days-presets {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 5px;
+  margin-bottom: 8px;
+}
+
+.plan-day-preset-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 7px 4px;
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.plan-day-preset-btn.is-active {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .plan-day-preset-btn.is-active {
+  color: #191714;
+}
+
+.plan-days-custom-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-days-input,
+.plan-title-input {
+  width: 100%;
+  border: 1px solid var(--border);
+  background-color: var(--bg-app);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 9px 11px;
+  border-radius: 10px;
+}
+
+.plan-days-input {
+  width: 96px;
+  text-align: center;
+}
+
+.plan-days-unit {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.new-plan-preview {
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.82rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .bible-next-day-btn {

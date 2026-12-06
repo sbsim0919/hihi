@@ -6,6 +6,8 @@ export const STORAGE_KEYS = {
   activeTab: "qt_app_active_tab",
   records: "qt_app_records_v1",
   bibleDone: "qt_app_bible_done_v1",
+  customPlans: "qt_app_custom_plans_v1",
+  activePlanId: "qt_app_active_plan_id",
   hideInstallBanner: "qt_app_hide_install_banner"
 };
 
@@ -88,6 +90,21 @@ export function saveBibleDoneSet(bibleDoneSet) {
     STORAGE_KEYS.bibleDone,
     JSON.stringify([...bibleDoneSet].sort((a, b) => a - b))
   );
+}
+
+export function loadCustomPlans() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.customPlans);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveCustomPlans(plans) {
+  return writeStorage(STORAGE_KEYS.customPlans, JSON.stringify(plans));
 }
 
 export function hasAnyRecordActivity(rec) {

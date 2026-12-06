@@ -4,7 +4,8 @@ import {
   readStorage,
   writeStorage,
   loadAllRecords,
-  loadBibleDoneSet
+  loadBibleDoneSet,
+  loadCustomPlans
 } from "./storage.js";
 import { createQtModule } from "./qt.js";
 import { createNotesModule } from "./notes.js";
@@ -40,6 +41,8 @@ const state = {
   bibleMeta: [],
   readingPlanDays: [],
   bibleDoneSet: loadBibleDoneSet(),
+  customPlans: loadCustomPlans(),
+  activePlanId: readStorage(STORAGE_KEYS.activePlanId, "default-365"),
   bibleMode: "plan",
   currentPlanDay: 1,
   browseBookIdx: 0,

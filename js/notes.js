@@ -1,5 +1,13 @@
 import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast } from "./utils.js";
-import { getRecord, hasAnyRecordActivity, persistRecords, saveBibleDoneSet } from "./storage.js";
+import {
+  STORAGE_KEYS,
+  getRecord,
+  hasAnyRecordActivity,
+  persistRecords,
+  saveBibleDoneSet,
+  saveCustomPlans,
+  writeStorage
+} from "./storage.js";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
@@ -225,10 +233,12 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
   if (exportBackupBtn) {
     exportBackupBtn.addEventListener("click", () => {
       const payload = {
-        version: 1,
+        version: 2,
         exportedAt: new Date().toISOString(),
         qtRecords: state.qtRecords,
-        bibleDoneDays: [...state.bibleDoneSet].sort((a, b) => a - b)
+        bibleDoneDays: [...state.bibleDoneSet].sort((a, b) => a - b),
+        customPlans: state.customPlans,
+        activePlanId: state.activePlanId
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
@@ -262,6 +272,20 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
               if (num >= 1 && num <= 365) state.bibleDoneSet.add(num);
             });
             saveBibleDoneSet(state.bibleDoneSet);
+          }
+          if (Array.isArray(parsed.customPlans)) {
+            const existingMap = new Map(state.customPlans.map((p) => [p.id, p]));
+            parsed.customPlans.forEach((p) => {
+              if (p && p.id && p.title && p.scope && p.totalDays) {
+                existingMap.set(p.id, p);
+              }
+            });
+            state.customPlans = [...existingMap.values()];
+            saveCustomPlans(state.customPlans);
+          }
+          if (typeof parsed.activePlanId === "string" && parsed.activePlanId) {
+            state.activePlanId = parsed.activePlanId;
+            writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
           }
           renderNotesTab();
           if (typeof onBackupRestored === "function") onBackupRestored();

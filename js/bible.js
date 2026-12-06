@@ -1,5 +1,13 @@
-import { escapeHtml } from "./utils.js";
-import { saveBibleDoneSet } from "./storage.js";
+import { escapeHtml, showToast } from "./utils.js";
+import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js";
+
+const SCOPE_LABELS = {
+  all: "성경 전체",
+  ot: "구약 전체",
+  nt: "신약 전체",
+  gospels: "복음서",
+  psalms_proverbs: "시편·잠언"
+};
 
 export function createBibleModule(state) {
   const bibleProgressCount = document.getElementById("bibleProgressCount");
@@ -12,6 +20,18 @@ export function createBibleModule(state) {
   const confirmResetBtn = document.getElementById("confirmResetBtn");
   const bibleModePlanBtn = document.getElementById("bibleModePlanBtn");
   const bibleModeBrowseBtn = document.getElementById("bibleModeBrowseBtn");
+  const biblePlanSelectRow = document.getElementById("biblePlanSelectRow");
+  const biblePlanSelect = document.getElementById("biblePlanSelect");
+  const deleteCustomPlanBtn = document.getElementById("deleteCustomPlanBtn");
+  const openNewPlanBtn = document.getElementById("openNewPlanBtn");
+  const newPlanModal = document.getElementById("newPlanModal");
+  const newPlanScopeSelect = document.getElementById("newPlanScopeSelect");
+  const newPlanDaysInput = document.getElementById("newPlanDaysInput");
+  const newPlanPreviewBox = document.getElementById("newPlanPreviewBox");
+  const newPlanTitleInput = document.getElementById("newPlanTitleInput");
+  const cancelNewPlanBtn = document.getElementById("cancelNewPlanBtn");
+  const createNewPlanBtn = document.getElementById("createNewPlanBtn");
+  const planDayPresetBtns = document.querySelectorAll(".plan-day-preset-btn");
   const biblePlanControls = document.getElementById("biblePlanControls");
   const bibleBrowseControls = document.getElementById("bibleBrowseControls");
   const prevBibleDayBtn = document.getElementById("prevBibleDayBtn");
@@ -22,9 +42,119 @@ export function createBibleModule(state) {
   const bibleContentArea = document.getElementById("bibleContentArea");
 
   const bookCache = new Map();
+  const customPlanDaysCache = new Map();
   let metaLoaded = false;
   let metaPromise = null;
   let renderSeq = 0;
+  let userEditedPlanTitle = false;
+
+  function getScopeChapters(scope) {
+    if (!state.bibleMeta.length) return [];
+    let selectedBooks = state.bibleMeta;
+    if (scope === "ot") {
+      selectedBooks = state.bibleMeta.filter((b) => b.index >= 0 && b.index <= 38);
+    } else if (scope === "nt") {
+      selectedBooks = state.bibleMeta.filter((b) => b.index >= 39 && b.index <= 65);
+    } else if (scope === "gospels") {
+      selectedBooks = state.bibleMeta.filter((b) => b.index >= 39 && b.index <= 42);
+    } else if (scope === "psalms_proverbs") {
+      selectedBooks = state.bibleMeta.filter((b) => b.index === 18 || b.index === 19);
+    }
+
+    const chapters = [];
+    selectedBooks.forEach((b) => {
+      for (let c = 1; c <= b.chapterCount; c += 1) {
+        chapters.push({
+          bookIdx: b.index,
+          bookName: b.name,
+          bookCode: b.code,
+          chapter: c
+        });
+      }
+    });
+    return chapters;
+  }
+
+  function formatDayLabel(refs) {
+    const groups = [];
+    refs.forEach((r) => {
+      const last = groups[groups.length - 1];
+      if (last && last.bookIdx === r.bookIdx) {
+        last.end = r.chapter;
+      } else {
+        groups.push({
+          bookIdx: r.bookIdx,
+          bookName: r.bookName,
+          start: r.chapter,
+          end: r.chapter
+        });
+      }
+    });
+    return groups
+      .map((g) => (g.start === g.end ? `${g.bookName} ${g.start}장` : `${g.bookName} ${g.start}-${g.end}장`))
+      .join(" · ");
+  }
+
+  function buildCustomPlanDays(plan) {
+    const cacheKey = `${plan.id}:${plan.scope}:${plan.totalDays}`;
+    if (customPlanDaysCache.has(cacheKey)) {
+      return customPlanDaysCache.get(cacheKey);
+    }
+    const allChapters = getScopeChapters(plan.scope);
+    const totalChapters = allChapters.length;
+    const effectiveDays = Math.max(1, Math.min(Number(plan.totalDays) || 1, totalChapters || 1));
+    const days = [];
+    let prevEnd = 0;
+
+    for (let day = 1; day <= effectiveDays; day += 1) {
+      const end = Math.round((day / effectiveDays) * totalChapters);
+      const chunk = allChapters.slice(prevEnd, end);
+      prevEnd = end;
+      if (chunk.length) {
+        days.push({
+          day,
+          label: formatDayLabel(chunk),
+          refs: chunk
+        });
+      }
+    }
+    customPlanDaysCache.set(cacheKey, days);
+    return days;
+  }
+
+  function getActivePlanInfo() {
+    const custom = state.customPlans.find((p) => p.id === state.activePlanId);
+    if (custom) {
+      const days = buildCustomPlanDays(custom);
+      const doneSet = new Set(Array.isArray(custom.doneDays) ? custom.doneDays.map(Number) : []);
+      return {
+        id: custom.id,
+        title: custom.title,
+        days,
+        doneSet,
+        isCustom: true,
+        customObj: custom
+      };
+    }
+    state.activePlanId = "default-365";
+    return {
+      id: "default-365",
+      title: "기본 · 성경 전체 365일 통독",
+      days: state.readingPlanDays,
+      doneSet: state.bibleDoneSet,
+      isCustom: false,
+      customObj: null
+    };
+  }
+
+  function saveActivePlanDone(planInfo) {
+    if (planInfo.isCustom && planInfo.customObj) {
+      planInfo.customObj.doneDays = [...planInfo.doneSet].sort((a, b) => a - b);
+      saveCustomPlans(state.customPlans);
+    } else {
+      saveBibleDoneSet(state.bibleDoneSet);
+    }
+  }
 
   function getBskoreaUrl(bookCode, chapter) {
     return `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${encodeURIComponent(bookCode)}&chap=${encodeURIComponent(chapter)}`;
@@ -43,8 +173,9 @@ export function createBibleModule(state) {
 
   function updateBibleProgressBar() {
     if (!bibleProgressFill) return;
-    const total = state.readingPlanDays.length || 365;
-    const done = state.bibleDoneSet.size;
+    const planInfo = getActivePlanInfo();
+    const total = planInfo.days.length || 1;
+    const done = planInfo.doneSet.size;
     const pct = ((done / total) * 100).toFixed(1);
     if (bibleProgressCount) bibleProgressCount.textContent = `${done} / ${total}일 완료`;
     if (bibleProgressPct) bibleProgressPct.textContent = `${pct}%`;
@@ -52,23 +183,40 @@ export function createBibleModule(state) {
     if (bibleResetBtn) {
       bibleResetBtn.disabled = done === 0;
     }
+    if (deleteCustomPlanBtn) {
+      deleteCustomPlanBtn.hidden = !planInfo.isCustom;
+    }
   }
 
   function updateDayOptionText(dayNum) {
     if (!bibleDaySelect) return;
+    const planInfo = getActivePlanInfo();
     const opt = bibleDaySelect.options[dayNum - 1];
-    const plan = state.readingPlanDays[dayNum - 1];
+    const plan = planInfo.days[dayNum - 1];
     if (opt && plan) {
-      const mark = state.bibleDoneSet.has(dayNum) ? " ✓" : "";
+      const mark = planInfo.doneSet.has(dayNum) ? " ✓" : "";
       opt.textContent = `${plan.day}일차 · ${plan.label}${mark}`;
     }
   }
 
   function populateBibleSelectors() {
-    if (bibleDaySelect && state.readingPlanDays.length) {
-      bibleDaySelect.innerHTML = state.readingPlanDays
+    const planInfo = getActivePlanInfo();
+
+    if (biblePlanSelect) {
+      const optionsHtml = [
+        `<option value="default-365">기본 · 성경 전체 365일 통독</option>`,
+        ...state.customPlans.map(
+          (p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.title)} (${p.totalDays}일)</option>`
+        )
+      ].join("");
+      biblePlanSelect.innerHTML = optionsHtml;
+      biblePlanSelect.value = planInfo.id;
+    }
+
+    if (bibleDaySelect && planInfo.days.length) {
+      bibleDaySelect.innerHTML = planInfo.days
         .map((d) => {
-          const mark = state.bibleDoneSet.has(d.day) ? " ✓" : "";
+          const mark = planInfo.doneSet.has(d.day) ? " ✓" : "";
           return `<option value="${d.day}">${d.day}일차 · ${escapeHtml(d.label)}${mark}</option>`;
         })
         .join("");
@@ -132,16 +280,21 @@ export function createBibleModule(state) {
       bibleModeBrowseBtn.setAttribute("aria-pressed", String(!isPlan));
     }
     if (biblePlanControls) biblePlanControls.hidden = !isPlan;
+    if (biblePlanSelectRow) biblePlanSelectRow.hidden = !isPlan;
     if (bibleBrowseControls) bibleBrowseControls.hidden = isPlan;
 
     try {
       if (isPlan) {
-        const planItem = state.readingPlanDays[state.currentPlanDay - 1];
+        const planInfo = getActivePlanInfo();
+        if (state.currentPlanDay > planInfo.days.length) {
+          state.currentPlanDay = 1;
+        }
+        const planItem = planInfo.days[state.currentPlanDay - 1];
         if (!planItem) return;
 
         if (bibleDaySelect) bibleDaySelect.value = String(state.currentPlanDay);
         if (prevBibleDayBtn) prevBibleDayBtn.disabled = state.currentPlanDay <= 1;
-        if (nextBibleDayBtn) nextBibleDayBtn.disabled = state.currentPlanDay >= state.readingPlanDays.length;
+        if (nextBibleDayBtn) nextBibleDayBtn.disabled = state.currentPlanDay >= planInfo.days.length;
 
         const uniqueCodes = [...new Set(planItem.refs.map((r) => r.bookCode))];
         if (uniqueCodes.some((c) => !bookCache.has(c))) {
@@ -150,8 +303,8 @@ export function createBibleModule(state) {
         await Promise.all(uniqueCodes.map((c) => fetchBook(c)));
         if (mySeq !== renderSeq) return;
 
-        const isDone = state.bibleDoneSet.has(state.currentPlanDay);
-        const hasNextDay = state.currentPlanDay < state.readingPlanDays.length;
+        const isDone = planInfo.doneSet.has(state.currentPlanDay);
+        const hasNextDay = state.currentPlanDay < planInfo.days.length;
         const chaptersHtml = planItem.refs
           .map((ref) => {
             const book = bookCache.get(ref.bookCode);
@@ -176,12 +329,12 @@ export function createBibleModule(state) {
         const completeBtn = document.getElementById("bibleDayCompleteBtn");
         if (completeBtn) {
           completeBtn.addEventListener("click", () => {
-            if (state.bibleDoneSet.has(state.currentPlanDay)) {
-              state.bibleDoneSet.delete(state.currentPlanDay);
+            if (planInfo.doneSet.has(state.currentPlanDay)) {
+              planInfo.doneSet.delete(state.currentPlanDay);
             } else {
-              state.bibleDoneSet.add(state.currentPlanDay);
+              planInfo.doneSet.add(state.currentPlanDay);
             }
-            saveBibleDoneSet(state.bibleDoneSet);
+            saveActivePlanDone(planInfo);
             updateDayOptionText(state.currentPlanDay);
             renderBibleTab();
           });
@@ -284,7 +437,8 @@ export function createBibleModule(state) {
         state.readingPlanDays = Array.isArray(planJson.days) ? planJson.days : [];
         metaLoaded = true;
 
-        const firstUnread = state.readingPlanDays.find((d) => !state.bibleDoneSet.has(d.day));
+        const planInfo = getActivePlanInfo();
+        const firstUnread = planInfo.days.find((d) => !planInfo.doneSet.has(d.day));
         state.currentPlanDay = firstUnread ? firstUnread.day : 1;
 
         populateBibleSelectors();
@@ -332,11 +486,42 @@ export function createBibleModule(state) {
 
   if (nextBibleDayBtn) {
     nextBibleDayBtn.addEventListener("click", () => {
-      if (state.currentPlanDay < state.readingPlanDays.length) {
+      const planInfo = getActivePlanInfo();
+      if (state.currentPlanDay < planInfo.days.length) {
         state.currentPlanDay += 1;
         renderBibleTab();
         window.scrollTo({ top: 0, behavior: "smooth" });
       }
+    });
+  }
+
+  if (biblePlanSelect) {
+    biblePlanSelect.addEventListener("change", () => {
+      state.activePlanId = biblePlanSelect.value || "default-365";
+      writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
+      const planInfo = getActivePlanInfo();
+      const firstUnread = planInfo.days.find((d) => !planInfo.doneSet.has(d.day));
+      state.currentPlanDay = firstUnread ? firstUnread.day : 1;
+      populateBibleSelectors();
+      renderBibleTab();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  if (deleteCustomPlanBtn) {
+    deleteCustomPlanBtn.addEventListener("click", () => {
+      const planInfo = getActivePlanInfo();
+      if (!planInfo.isCustom) return;
+      state.customPlans = state.customPlans.filter((p) => p.id !== planInfo.id);
+      saveCustomPlans(state.customPlans);
+      state.activePlanId = "default-365";
+      writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
+      const defaultInfo = getActivePlanInfo();
+      const firstUnread = defaultInfo.days.find((d) => !defaultInfo.doneSet.has(d.day));
+      state.currentPlanDay = firstUnread ? firstUnread.day : 1;
+      populateBibleSelectors();
+      renderBibleTab();
+      showToast("선택한 통독표를 삭제했습니다.");
     });
   }
 
@@ -372,9 +557,10 @@ export function createBibleModule(state) {
 
   if (bibleResetBtn) {
     bibleResetBtn.addEventListener("click", () => {
-      if (state.bibleDoneSet.size === 0 || !confirmResetModal) return;
+      const planInfo = getActivePlanInfo();
+      if (planInfo.doneSet.size === 0 || !confirmResetModal) return;
       if (resetModalDesc) {
-        resetModalDesc.textContent = `지금까지 체크한 ${state.bibleDoneSet.size}일치 성경통독 기록을 모두 초기화할까요? 작성하신 묵상노트와 필사 기록은 지워지지 않고 그대로 유지됩니다.`;
+        resetModalDesc.textContent = `지금까지 체크한 '${planInfo.title}' ${planInfo.doneSet.size}일치 통독 기록을 모두 초기화할까요? 작성하신 묵상노트와 필사 기록은 지워지지 않고 그대로 유지됩니다.`;
       }
       confirmResetModal.hidden = false;
     });
@@ -394,16 +580,119 @@ export function createBibleModule(state) {
     if (e.key === "Escape" && confirmResetModal && !confirmResetModal.hidden) {
       closeResetModal();
     }
+    if (e.key === "Escape" && newPlanModal && !newPlanModal.hidden) {
+      closeNewPlanModal();
+    }
   });
 
   if (confirmResetBtn) {
     confirmResetBtn.addEventListener("click", () => {
-      state.bibleDoneSet.clear();
-      saveBibleDoneSet(state.bibleDoneSet);
+      const planInfo = getActivePlanInfo();
+      planInfo.doneSet.clear();
+      saveActivePlanDone(planInfo);
       state.currentPlanDay = 1;
       populateBibleSelectors();
       renderBibleTab();
       closeResetModal();
+    });
+  }
+
+  // 새 성경통독 만들기 모달
+  function updateNewPlanPreview() {
+    if (!newPlanScopeSelect || !newPlanDaysInput || !newPlanPreviewBox) return;
+    const scope = newPlanScopeSelect.value || "all";
+    const totalChapters = getScopeChapters(scope).length || 1189;
+    let reqDays = Math.max(1, Math.min(365, Number(newPlanDaysInput.value) || 90));
+    const effectiveDays = Math.min(reqDays, totalChapters);
+    const avgPerDay = (totalChapters / effectiveDays).toFixed(1);
+
+    planDayPresetBtns.forEach((btn) => {
+      btn.classList.toggle("is-active", Number(btn.dataset.days) === reqDays);
+    });
+
+    const clampMsg = reqDays > totalChapters ? ` (최대 ${totalChapters}일)` : "";
+    newPlanPreviewBox.textContent = `총 ${totalChapters.toLocaleString()}장 · 하루 약 ${avgPerDay}장씩 (${effectiveDays}일${clampMsg})`;
+
+    if (!userEditedPlanTitle && newPlanTitleInput) {
+      newPlanTitleInput.value = `${SCOPE_LABELS[scope] || "성경"} ${effectiveDays}일 통독`;
+    }
+  }
+
+  function closeNewPlanModal() {
+    if (newPlanModal) newPlanModal.hidden = true;
+  }
+
+  if (openNewPlanBtn) {
+    openNewPlanBtn.addEventListener("click", async () => {
+      await ensureBibleLoaded();
+      userEditedPlanTitle = false;
+      updateNewPlanPreview();
+      if (newPlanModal) newPlanModal.hidden = false;
+    });
+  }
+
+  if (cancelNewPlanBtn) {
+    cancelNewPlanBtn.addEventListener("click", closeNewPlanModal);
+  }
+
+  if (newPlanModal) {
+    newPlanModal.addEventListener("click", (e) => {
+      if (e.target === newPlanModal) closeNewPlanModal();
+    });
+  }
+
+  if (newPlanScopeSelect) {
+    newPlanScopeSelect.addEventListener("change", updateNewPlanPreview);
+  }
+
+  if (newPlanDaysInput) {
+    newPlanDaysInput.addEventListener("input", updateNewPlanPreview);
+  }
+
+  if (newPlanTitleInput) {
+    newPlanTitleInput.addEventListener("input", () => {
+      userEditedPlanTitle = newPlanTitleInput.value.trim().length > 0;
+    });
+  }
+
+  planDayPresetBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (newPlanDaysInput) {
+        newPlanDaysInput.value = btn.dataset.days || "90";
+      }
+      updateNewPlanPreview();
+    });
+  });
+
+  if (createNewPlanBtn) {
+    createNewPlanBtn.addEventListener("click", () => {
+      const scope = (newPlanScopeSelect && newPlanScopeSelect.value) || "all";
+      const totalChapters = getScopeChapters(scope).length || 1;
+      const rawDays = Math.max(1, Math.min(365, Number(newPlanDaysInput && newPlanDaysInput.value) || 90));
+      const effectiveDays = Math.min(rawDays, totalChapters);
+      const rawTitle = (newPlanTitleInput && newPlanTitleInput.value.trim()) || "";
+      const title = rawTitle || `${SCOPE_LABELS[scope] || "성경"} ${effectiveDays}일 통독`;
+
+      const newPlan = {
+        id: `plan-${Date.now()}`,
+        title,
+        scope,
+        totalDays: effectiveDays,
+        createdAt: new Date().toISOString(),
+        doneDays: []
+      };
+
+      state.customPlans.push(newPlan);
+      saveCustomPlans(state.customPlans);
+      state.activePlanId = newPlan.id;
+      writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
+      state.bibleMode = "plan";
+      state.currentPlanDay = 1;
+
+      populateBibleSelectors();
+      renderBibleTab();
+      closeNewPlanModal();
+      showToast(`'${title}' 통독을 시작했습니다!`);
     });
   }
 
