@@ -1580,28 +1580,51 @@ html[data-theme="dark"] .qt-done-pill {
 }
 
 /* ==========================================================================
-   홈 화면 추가 안내 배너
+   홈 화면 추가 안내 배너 (로고와 3탭 사이 슬림 알림 띠)
    ========================================================================== */
 .install-banner {
-  margin-bottom: 14px;
-  padding: 12px 14px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background-color: var(--bg-surface);
-  box-shadow: var(--shadow-card);
+  width: 100%;
+  padding: 9px 12px;
+  border-top: 1px solid var(--border);
+  background-color: var(--accent-soft);
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 7px;
 }
 
 .install-banner[hidden] {
   display: none;
 }
 
+.install-banner-main {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+
+.install-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background-color: var(--accent);
+  color: #FFFFFF;
+  font-size: 0.7rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .install-badge {
+  color: #191714;
+}
+
 .install-banner-text {
-  font-size: 0.84rem;
-  line-height: 1.5;
-  color: var(--text-secondary);
+  font-size: 0.8rem;
+  line-height: 1.4;
+  color: var(--text-primary);
   word-break: keep-all;
 }
 
@@ -1620,12 +1643,12 @@ html[data-theme="dark"] .qt-done-pill {
 .install-action-btn {
   appearance: none;
   border: 1px solid var(--border);
-  background-color: var(--bg-surface-soft);
+  background-color: var(--bg-surface);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  padding: 6px 11px;
+  padding: 4px 10px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
