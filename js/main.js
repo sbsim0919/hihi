@@ -11,10 +11,11 @@ import { createNotesModule } from "./notes.js";
 import { createBibleModule } from "./bible.js";
 
 const VALID_THEMES = ["light", "dark"];
-const VALID_FONT_SIZES = ["sm", "md", "lg", "xl"];
+const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
 const FONT_SIZE_LABELS = {
   sm: "작게",
   md: "보통",
+  ml: "약간크게",
   lg: "크게",
   xl: "아주크게"
 };

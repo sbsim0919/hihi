@@ -26,7 +26,9 @@
   --fs-body: 1rem;
   --fs-verse: 1.0625rem;
   --fs-note: 0.9375rem;
-  --lh-body: 1.75;
+  --fs-eyebrow: 0.84rem;
+  --fs-ref: 0.84rem;
+  --lh-body: 1.78;
 
   --app-max-width: 480px;
   --header-height: 58px;
@@ -53,13 +55,15 @@ html[data-theme="dark"] {
   --shadow-shell: 0 0 36px rgba(0, 0, 0, 0.45);
 }
 
-/* 글씨 크기 4단계 */
+/* 글씨 크기 5단계 (14px ~ 25px) */
 html[data-font-size="sm"] {
-  --fs-title: 1.125rem;
+  --fs-title: 1.1rem;
   --fs-body: 0.875rem;
   --fs-verse: 0.9375rem;
   --fs-note: 0.8125rem;
-  --lh-body: 1.65;
+  --fs-eyebrow: 0.78rem;
+  --fs-ref: 0.78rem;
+  --lh-body: 1.68;
 }
 
 html[data-font-size="md"] {
@@ -67,23 +71,39 @@ html[data-font-size="md"] {
   --fs-body: 1rem;
   --fs-verse: 1.0625rem;
   --fs-note: 0.9375rem;
-  --lh-body: 1.75;
+  --fs-eyebrow: 0.84rem;
+  --fs-ref: 0.84rem;
+  --lh-body: 1.78;
+}
+
+html[data-font-size="ml"] {
+  --fs-title: 1.375rem;
+  --fs-body: 1.15625rem;
+  --fs-verse: 1.22rem;
+  --fs-note: 1.03rem;
+  --fs-eyebrow: 0.92rem;
+  --fs-ref: 0.9rem;
+  --lh-body: 1.82;
 }
 
 html[data-font-size="lg"] {
-  --fs-title: 1.4375rem;
-  --fs-body: 1.1875rem;
-  --fs-verse: 1.25rem;
-  --fs-note: 1.0625rem;
-  --lh-body: 1.8;
+  --fs-title: 1.5rem;
+  --fs-body: 1.34375rem;
+  --fs-verse: 1.4rem;
+  --fs-note: 1.125rem;
+  --fs-eyebrow: 1rem;
+  --fs-ref: 0.96rem;
+  --lh-body: 1.84;
 }
 
 html[data-font-size="xl"] {
-  --fs-title: 1.625rem;
-  --fs-body: 1.375rem;
-  --fs-verse: 1.4375rem;
-  --fs-note: 1.1875rem;
-  --lh-body: 1.85;
+  --fs-title: 1.7rem;
+  --fs-body: 1.5625rem;
+  --fs-verse: 1.625rem;
+  --fs-note: 1.25rem;
+  --fs-eyebrow: 1.125rem;
+  --fs-ref: 1.05rem;
+  --lh-body: 1.88;
 }
 
 *,
@@ -111,6 +131,7 @@ body {
   max-width: var(--app-max-width);
   min-height: 100dvh;
   margin: 0 auto;
+  overflow-x: clip;
   background-color: var(--bg-app);
   box-shadow: var(--shadow-shell);
   display: flex;
@@ -253,9 +274,9 @@ html[data-theme="dark"] .logo-dark {
 }
 
 .font-step-label {
-  min-width: 44px;
+  min-width: 50px;
   text-align: center;
-  font-size: 0.74rem;
+  font-size: 0.72rem;
   font-weight: 700;
   color: var(--accent);
   white-space: nowrap;
@@ -346,7 +367,7 @@ html[data-theme="dark"] .icon-moon {
 
 .card-eyebrow {
   margin: 0 0 6px;
-  font-size: 0.8125rem;
+  font-size: var(--fs-eyebrow);
   font-weight: 700;
   color: var(--accent);
   letter-spacing: -0.01em;
@@ -539,7 +560,7 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 }
 
 .qt-ref-pill {
-  font-size: 0.8125rem;
+  font-size: var(--fs-ref);
   font-weight: 600;
   color: var(--text-muted);
 }
@@ -569,7 +590,7 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 .qt-card-body-pre {
   margin: 0;
   font-size: var(--fs-body);
-  line-height: 1.84;
+  line-height: var(--lh-body);
   letter-spacing: -0.015em;
   color: var(--text-primary);
   white-space: pre-line;
@@ -1022,7 +1043,7 @@ html[data-theme="dark"] .qt-complete-btn.is-completed {
 
 .detail-block-label {
   margin: 0 0 6px;
-  font-size: 0.78rem;
+  font-size: var(--fs-eyebrow);
   font-weight: 700;
   color: var(--accent);
 }
