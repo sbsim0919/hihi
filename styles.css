@@ -1413,47 +1413,67 @@ html[data-theme="dark"] .open-qt-btn {
 }
 
 /* ==========================================================================
-   상단 3탭 내비게이션 (위례교회 로고 아래)
+   상단 3탭 내비게이션 (둥근 세그먼트 알약 바)
    ========================================================================== */
 .top-nav {
   width: 100%;
+  padding: 8px 12px 10px;
   border-top: 1px solid var(--border);
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
   background-color: var(--bg-header);
   transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.top-nav-track {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+  border-radius: 14px;
 }
 
 .nav-tab {
   appearance: none;
   border: none;
-  border-bottom: 2.5px solid transparent;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: inherit;
-  height: 44px;
+  height: 38px;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
+  gap: 5px;
   padding: 0 6px;
   cursor: pointer;
-  transition: color 0.15s ease, border-color 0.15s ease;
+  transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+}
+
+.nav-tab svg {
+  flex-shrink: 0;
 }
 
 .nav-tab span {
-  font-size: 0.875rem;
+  font-size: 0.83rem;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   white-space: nowrap;
 }
 
 .nav-tab.is-active {
-  color: var(--accent);
-  border-bottom-color: var(--accent);
+  background-color: var(--accent);
+  color: #FFFFFF;
+  box-shadow: 0 2px 8px rgba(43, 37, 32, 0.16);
+}
+
+html[data-theme="dark"] .nav-tab.is-active {
+  color: #191714;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.35);
 }
 
 .nav-tab:active {
-  opacity: 0.75;
+  opacity: 0.8;
 }
 
 /* 아주 작은 모바일 화면(380px 이하) 대응 */
@@ -1477,6 +1497,17 @@ html[data-theme="dark"] .open-qt-btn {
   .font-step-label {
     min-width: 38px;
     font-size: 0.7rem;
+  }
+  .nav-tab {
+    gap: 3px;
+    padding: 0 4px;
+  }
+  .nav-tab svg {
+    width: 13px;
+    height: 13px;
+  }
+  .nav-tab span {
+    font-size: 0.76rem;
   }
 }
 
