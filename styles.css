@@ -166,12 +166,14 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 34px;
+  width: 36px;
   height: 36px;
-  border-radius: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
   text-decoration: none;
   flex-shrink: 0;
-  transition: transform 0.12s ease, opacity 0.15s ease;
+  transition: transform 0.12s ease, border-color 0.15s ease, opacity 0.15s ease;
 }
 
 .youtube-link-btn:hover {
@@ -545,8 +547,9 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 .qt-card-body-pre {
   margin: 0;
   font-size: var(--fs-body);
-  line-height: 1.82;
-  color: var(--text-secondary);
+  line-height: 1.84;
+  letter-spacing: -0.015em;
+  color: var(--text-primary);
   white-space: pre-line;
   word-break: keep-all;
 }
@@ -1218,8 +1221,10 @@ html[data-theme="dark"] .open-qt-btn {
 .bskorea-link-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 4px;
-  padding: 6px 11px;
+  height: 32px;
+  padding: 0 11px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background-color: var(--accent-soft);
@@ -1431,8 +1436,8 @@ html[data-theme="dark"] .open-qt-btn {
     max-width: 96px;
   }
   .youtube-link-btn {
-    width: 28px;
-    height: 28px;
+    width: 34px;
+    height: 34px;
   }
   .font-step-btn {
     min-width: 28px;
@@ -1465,13 +1470,17 @@ html[data-theme="dark"] .qt-done-pill {
 
 .copy-verse-btn {
   appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 32px;
   border: 1px solid var(--border);
   background-color: var(--bg-surface-soft);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.74rem;
+  font-size: 0.76rem;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 0 11px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
