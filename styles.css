@@ -544,6 +544,28 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
   color: var(--text-muted);
 }
 
+.qt-read-passage-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--accent);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.qt-read-passage-btn:hover {
+  background-color: var(--accent-soft);
+}
+
 .qt-card-body-pre {
   margin: 0;
   font-size: var(--fs-body);
@@ -1555,4 +1577,70 @@ html[data-theme="dark"] .qt-done-pill {
 .app-toast.is-visible {
   opacity: 1;
   transform: translateX(-50%) translateY(0);
+}
+
+/* ==========================================================================
+   홈 화면 추가 안내 배너
+   ========================================================================== */
+.install-banner {
+  margin-bottom: 14px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.install-banner[hidden] {
+  display: none;
+}
+
+.install-banner-text {
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.install-banner-text strong {
+  color: var(--accent);
+}
+
+.install-banner-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.install-action-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 6px 11px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.install-action-btn.is-primary {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .install-action-btn.is-primary {
+  color: #191714;
+}
+
+.install-action-btn.is-muted {
+  color: var(--text-muted);
 }

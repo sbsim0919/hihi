@@ -5,7 +5,8 @@ export const STORAGE_KEYS = {
   fontSize: "qt_app_font_size",
   activeTab: "qt_app_active_tab",
   records: "qt_app_records_v1",
-  bibleDone: "qt_app_bible_done_v1"
+  bibleDone: "qt_app_bible_done_v1",
+  hideInstallBanner: "qt_app_hide_install_banner"
 };
 
 let warnedStorageError = false;

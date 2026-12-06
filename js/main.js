@@ -45,8 +45,12 @@ const state = {
   browseChapter: 1
 };
 
-const qtModule = createQtModule(state);
 const bibleModule = createBibleModule(state);
+const qtModule = createQtModule(state, (passageRef) => {
+  applyTab("bible");
+  bibleModule.openPassageRef(passageRef);
+  window.scrollTo({ top: 0, behavior: "smooth" });
+});
 const notesModule = createNotesModule(
   state,
   (dateStr) => {
@@ -168,6 +172,61 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 window.addEventListener("focus", refreshIfDateChanged);
+
+// 홈 화면 추가 안내 배너
+const installGuideBanner = document.getElementById("installGuideBanner");
+const installAppNowBtn = document.getElementById("installAppNowBtn");
+const installDismissOnceBtn = document.getElementById("installDismissOnceBtn");
+const installDismissForeverBtn = document.getElementById("installDismissForeverBtn");
+let deferredInstallPrompt = null;
+
+function initInstallGuideBanner() {
+  if (!installGuideBanner) return;
+  const isStandalone =
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true;
+  const hideForever = readStorage(STORAGE_KEYS.hideInstallBanner, "0") === "1";
+
+  if (!isStandalone && !hideForever) {
+    installGuideBanner.hidden = false;
+  }
+
+  window.addEventListener("beforeinstallprompt", (e) => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    if (installAppNowBtn && !hideForever) {
+      installAppNowBtn.hidden = false;
+    }
+  });
+
+  if (installAppNowBtn) {
+    installAppNowBtn.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      const choice = await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installAppNowBtn.hidden = true;
+      if (choice && choice.outcome === "accepted") {
+        installGuideBanner.hidden = true;
+      }
+    });
+  }
+
+  if (installDismissOnceBtn) {
+    installDismissOnceBtn.addEventListener("click", () => {
+      installGuideBanner.hidden = true;
+    });
+  }
+
+  if (installDismissForeverBtn) {
+    installDismissForeverBtn.addEventListener("click", () => {
+      writeStorage(STORAGE_KEYS.hideInstallBanner, "1");
+      installGuideBanner.hidden = true;
+    });
+  }
+}
+
+initInstallGuideBanner();
 
 // PWA 서비스 워커 등록
 if ("serviceWorker" in navigator) {

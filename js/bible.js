@@ -1,4 +1,4 @@
-import { escapeHtml, showToast } from "./utils.js";
+import { escapeHtml } from "./utils.js";
 import { saveBibleDoneSet } from "./storage.js";
 
 export function createBibleModule(state) {
@@ -23,7 +23,8 @@ export function createBibleModule(state) {
 
   const bookCache = new Map();
   let metaLoaded = false;
-  let metaLoading = false;
+  let metaPromise = null;
+  let renderSeq = 0;
 
   function getBskoreaUrl(bookCode, chapter) {
     return `https://www.bskorea.or.kr/bible/korbibReadpage.php?version=GAE&book=${encodeURIComponent(bookCode)}&chap=${encodeURIComponent(chapter)}`;
@@ -104,12 +105,9 @@ export function createBibleModule(state) {
       <article class="paper-card">
         <div class="bible-chapter-header">
           <h3 class="bible-chapter-title">${escapeHtml(book.name)} ${chapterNum}장</h3>
-          <div class="bible-header-actions">
-            <button type="button" class="copy-verse-btn bible-copy-chap-btn" data-book-code="${escapeHtml(book.code)}" data-chap="${chapterNum}">장 복사</button>
-            <a href="${gaeUrl}" target="_blank" rel="noopener noreferrer" class="bskorea-link-btn" aria-label="${escapeHtml(book.name)} ${chapterNum}장 대한성서공회 개역개정 새 창에서 보기">
-              <span>개역개정 ↗</span>
-            </a>
-          </div>
+          <a href="${gaeUrl}" target="_blank" rel="noopener noreferrer" class="bskorea-link-btn" aria-label="${escapeHtml(book.name)} ${chapterNum}장 대한성서공회 개역개정 새 창에서 보기">
+            <span>개역개정 ↗</span>
+          </a>
         </div>
         <div class="bible-verses-list">
           ${verses.map((v, idx) => `<p class="bible-verse-row"><span class="bible-verse-num">${idx + 1}</span>${escapeHtml(v)}</p>`).join("")}
@@ -118,28 +116,9 @@ export function createBibleModule(state) {
     `;
   }
 
-  function bindChapterCopyButtons() {
-    if (!bibleContentArea) return;
-    bibleContentArea.querySelectorAll(".bible-copy-chap-btn").forEach((btn) => {
-      btn.addEventListener("click", async () => {
-        const code = btn.dataset.bookCode;
-        const chap = Number(btn.dataset.chap);
-        const book = bookCache.get(code);
-        if (!book) return;
-        const verses = book.chapters[chap - 1] || [];
-        const text = `[${book.name} ${chap}장 (개역한글)]\n` + verses.map((v, i) => `${i + 1} ${v}`).join("\n");
-        try {
-          await navigator.clipboard.writeText(text);
-          showToast(`${book.name} ${chap}장을 복사했습니다.`);
-        } catch {
-          showToast("복사 기능을 사용할 수 없는 환경입니다.");
-        }
-      });
-    });
-  }
-
   async function renderBibleTab() {
     if (!bibleContentArea || !metaLoaded) return;
+    const mySeq = ++renderSeq;
 
     updateBibleProgressBar();
 
@@ -169,6 +148,7 @@ export function createBibleModule(state) {
           bibleContentArea.innerHTML = `<div class="paper-card"><p class="card-body">오늘의 성경 본문을 불러오고 있습니다...</p></div>`;
         }
         await Promise.all(uniqueCodes.map((c) => fetchBook(c)));
+        if (mySeq !== renderSeq) return;
 
         const isDone = state.bibleDoneSet.has(state.currentPlanDay);
         const hasNextDay = state.currentPlanDay < state.readingPlanDays.length;
@@ -215,7 +195,6 @@ export function createBibleModule(state) {
             window.scrollTo({ top: 0, behavior: "smooth" });
           });
         }
-        bindChapterCopyButtons();
       } else {
         const meta = state.bibleMeta[state.browseBookIdx];
         if (!meta) return;
@@ -224,6 +203,7 @@ export function createBibleModule(state) {
           bibleContentArea.innerHTML = `<div class="paper-card"><p class="card-body">${escapeHtml(meta.name)} 본문을 불러오고 있습니다...</p></div>`;
         }
         const book = await fetchBook(meta.code);
+        if (mySeq !== renderSeq) return;
         const isFirstChapter = state.browseBookIdx === 0 && state.browseChapter === 1;
         const isLastChapter =
           state.browseBookIdx === state.bibleMeta.length - 1 &&
@@ -239,7 +219,6 @@ export function createBibleModule(state) {
 
         const prevBtn = document.getElementById("prevBrowseChapBtn");
         const nextBtn = document.getElementById("nextBrowseChapBtn");
-        bindChapterCopyButtons();
 
         if (prevBtn) {
           prevBtn.addEventListener("click", () => {
@@ -286,39 +265,45 @@ export function createBibleModule(state) {
       renderBibleTab();
       return;
     }
-    if (metaLoading) return;
-    metaLoading = true;
-
-    try {
-      const [metaRes, planRes] = await Promise.all([
-        fetch("data/bible/books_meta.json"),
-        fetch("data/reading_plan_365.json")
-      ]);
-      if (!metaRes.ok || !planRes.ok) throw new Error("Failed to load Bible metadata");
-      const metaJson = await metaRes.json();
-      const planJson = await planRes.json();
-
-      state.bibleMeta = Array.isArray(metaJson.books) ? metaJson.books : [];
-      state.readingPlanDays = Array.isArray(planJson.days) ? planJson.days : [];
-      metaLoaded = true;
-
-      const firstUnread = state.readingPlanDays.find((d) => !state.bibleDoneSet.has(d.day));
-      state.currentPlanDay = firstUnread ? firstUnread.day : 1;
-
-      populateBibleSelectors();
-      renderBibleTab();
-    } catch {
-      if (bibleContentArea) {
-        bibleContentArea.innerHTML = `
-          <div class="paper-card">
-            <p class="card-eyebrow">안내</p>
-            <p class="card-body">성경 통독표를 불러오지 못했습니다. 로컬 미리보기 서버 또는 인터넷 연결을 확인해 주세요.</p>
-          </div>
-        `;
-      }
-    } finally {
-      metaLoading = false;
+    if (metaPromise) {
+      await metaPromise;
+      return;
     }
+
+    metaPromise = (async () => {
+      try {
+        const [metaRes, planRes] = await Promise.all([
+          fetch("data/bible/books_meta.json"),
+          fetch("data/reading_plan_365.json")
+        ]);
+        if (!metaRes.ok || !planRes.ok) throw new Error("Failed to load Bible metadata");
+        const metaJson = await metaRes.json();
+        const planJson = await planRes.json();
+
+        state.bibleMeta = Array.isArray(metaJson.books) ? metaJson.books : [];
+        state.readingPlanDays = Array.isArray(planJson.days) ? planJson.days : [];
+        metaLoaded = true;
+
+        const firstUnread = state.readingPlanDays.find((d) => !state.bibleDoneSet.has(d.day));
+        state.currentPlanDay = firstUnread ? firstUnread.day : 1;
+
+        populateBibleSelectors();
+        renderBibleTab();
+      } catch {
+        if (bibleContentArea) {
+          bibleContentArea.innerHTML = `
+            <div class="paper-card">
+              <p class="card-eyebrow">안내</p>
+              <p class="card-body">성경 통독표를 불러오지 못했습니다. 로컬 미리보기 서버 또는 인터넷 연결을 확인해 주세요.</p>
+            </div>
+          `;
+        }
+      } finally {
+        metaPromise = null;
+      }
+    })();
+
+    await metaPromise;
   }
 
   if (bibleModePlanBtn) {
@@ -422,9 +407,29 @@ export function createBibleModule(state) {
     });
   }
 
+  async function openPassageRef(passageRef) {
+    const match = String(passageRef || "").trim().match(/^([가-힣0-9]+)\s+(\d+)/);
+    if (!match) return;
+    const bookName = match[1];
+    const chapNum = Number(match[2]) || 1;
+
+    await ensureBibleLoaded();
+    const meta = state.bibleMeta.find((b) => b.name === bookName);
+    if (!meta) return;
+
+    state.bibleMode = "browse";
+    state.browseBookIdx = meta.index;
+    state.browseChapter = Math.min(Math.max(1, chapNum), meta.chapterCount);
+
+    if (bibleBookSelect) bibleBookSelect.value = String(state.browseBookIdx);
+    updateBrowseChapterOptions();
+    await renderBibleTab();
+  }
+
   return {
     ensureBibleLoaded,
     renderBibleTab,
-    populateBibleSelectors
+    populateBibleSelectors,
+    openPassageRef
   };
 }

@@ -1,7 +1,7 @@
 import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast } from "./utils.js";
 import { getRecord, updateRecord } from "./storage.js";
 
-export function createQtModule(state) {
+export function createQtModule(state, onOpenPassage) {
   const prevDateBtn = document.getElementById("prevDateBtn");
   const nextDateBtn = document.getElementById("nextDateBtn");
   const todayDateBtn = document.getElementById("todayDateBtn");
@@ -97,7 +97,9 @@ export function createQtModule(state) {
             <span class="qt-day-badge is-sunday">주일 가정예배</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
-          <span class="qt-ref-pill">${escapeHtml(entry.passage_ref || "")}</span>
+          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 본문 전체 읽기">
+            ${escapeHtml(entry.passage_ref || "")} 전체 읽기 →
+          </button>
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "주일 가정예배")}</h2>
         <p class="card-body" style="margin-bottom: 0;">${escapeHtml(fw.creed || "사도신경으로 신앙을 고백해요.")}</p>
@@ -164,7 +166,9 @@ export function createQtModule(state) {
             <span class="qt-day-badge is-sunday">주일 말씀 묵상</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
-          <span class="qt-ref-pill">오늘의 본문 · ${escapeHtml(entry.passage_ref || "")}</span>
+          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 본문 전체 읽기">
+            오늘의 본문 · ${escapeHtml(entry.passage_ref || "")} 전체 읽기 →
+          </button>
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "")}</h2>
         ${entry.passage_summary ? `<p class="qt-card-body-pre">${escapeHtml(entry.passage_summary)}</p>` : ""}
@@ -217,7 +221,9 @@ export function createQtModule(state) {
             <span class="qt-day-badge">${escapeHtml(formatKoreanDate(entry))}</span>
             <span id="qtHeroDoneBadge" class="qt-done-pill"${record.completed ? "" : " hidden"}>완료 ✓</span>
           </div>
-          <span class="qt-ref-pill">오늘의 본문 · ${escapeHtml(entry.passage_ref || "")}</span>
+          <button type="button" id="qtReadPassageBtn" class="qt-read-passage-btn" title="365 성경통독에서 본문 전체 읽기">
+            오늘의 본문 · ${escapeHtml(entry.passage_ref || "")} 전체 읽기 →
+          </button>
         </div>
         <h2 class="card-title">${escapeHtml(entry.title || "")}</h2>
         ${entry.passage_summary ? `<p class="qt-card-body-pre">${escapeHtml(entry.passage_summary)}</p>` : ""}
@@ -297,6 +303,13 @@ export function createQtModule(state) {
 
   function bindInteractiveHandlers(entry) {
     const dateStr = entry.date;
+
+    const readPassageBtn = document.getElementById("qtReadPassageBtn");
+    if (readPassageBtn && typeof onOpenPassage === "function") {
+      readPassageBtn.addEventListener("click", () => {
+        onOpenPassage(entry.passage_ref || "");
+      });
+    }
 
     const copyKeyVerseBtn = document.getElementById("copyKeyVerseBtn");
     if (copyKeyVerseBtn) {

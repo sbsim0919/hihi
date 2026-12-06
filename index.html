@@ -67,6 +67,17 @@
 
     <!-- 메인 본문 영역 -->
     <main class="main-content" id="mainContent">
+      <div id="installGuideBanner" class="install-banner" hidden>
+        <div class="install-banner-text">
+          <strong>홈 화면에 추가</strong>하면 매일 앱처럼 바로 열 수 있어요
+        </div>
+        <div class="install-banner-actions">
+          <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>바로 추가</button>
+          <button type="button" id="installDismissOnceBtn" class="install-action-btn">닫기</button>
+          <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted">앞으로 보지 않기</button>
+        </div>
+      </div>
+
       <!-- 탭 1: 오늘의 큐티 -->
       <section id="panel-qt" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-qt">
         <div class="date-nav-bar" aria-label="큐티 날짜 이동">
