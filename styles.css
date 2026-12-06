@@ -26,7 +26,7 @@
   --fs-body: 1rem;
   --fs-verse: 1.0625rem;
   --fs-note: 0.9375rem;
-  --fs-eyebrow: 0.84rem;
+  --fs-eyebrow: 1.0625rem;
   --fs-ref: 0.84rem;
   --lh-body: 1.78;
 
@@ -61,7 +61,7 @@ html[data-font-size="sm"] {
   --fs-body: 0.875rem;
   --fs-verse: 0.9375rem;
   --fs-note: 0.8125rem;
-  --fs-eyebrow: 0.78rem;
+  --fs-eyebrow: 0.96rem;
   --fs-ref: 0.78rem;
   --lh-body: 1.68;
 }
@@ -71,7 +71,7 @@ html[data-font-size="md"] {
   --fs-body: 1rem;
   --fs-verse: 1.0625rem;
   --fs-note: 0.9375rem;
-  --fs-eyebrow: 0.84rem;
+  --fs-eyebrow: 1.0625rem;
   --fs-ref: 0.84rem;
   --lh-body: 1.78;
 }
@@ -81,7 +81,7 @@ html[data-font-size="ml"] {
   --fs-body: 1.15625rem;
   --fs-verse: 1.22rem;
   --fs-note: 1.03rem;
-  --fs-eyebrow: 0.92rem;
+  --fs-eyebrow: 1.22rem;
   --fs-ref: 0.9rem;
   --lh-body: 1.82;
 }
@@ -91,7 +91,7 @@ html[data-font-size="lg"] {
   --fs-body: 1.34375rem;
   --fs-verse: 1.4rem;
   --fs-note: 1.125rem;
-  --fs-eyebrow: 1rem;
+  --fs-eyebrow: 1.4rem;
   --fs-ref: 0.96rem;
   --lh-body: 1.84;
 }
@@ -101,7 +101,7 @@ html[data-font-size="xl"] {
   --fs-body: 1.5625rem;
   --fs-verse: 1.625rem;
   --fs-note: 1.25rem;
-  --fs-eyebrow: 1.125rem;
+  --fs-eyebrow: 1.625rem;
   --fs-ref: 1.05rem;
   --lh-body: 1.88;
 }
@@ -366,11 +366,25 @@ html[data-theme="dark"] .icon-moon {
 }
 
 .card-eyebrow {
-  margin: 0 0 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 10px;
   font-size: var(--fs-eyebrow);
-  font-weight: 700;
-  color: var(--accent);
-  letter-spacing: -0.01em;
+  font-weight: 800;
+  color: var(--text-primary);
+  letter-spacing: -0.02em;
+  line-height: 1.35;
+}
+
+.card-eyebrow::before {
+  content: "";
+  display: inline-block;
+  width: 4px;
+  height: 1.05em;
+  border-radius: 999px;
+  background-color: var(--accent);
+  flex-shrink: 0;
 }
 
 .card-title {
@@ -678,7 +692,7 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 6px;
+  margin-bottom: 10px;
 }
 
 .card-header-row .card-eyebrow {
