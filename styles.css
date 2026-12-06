@@ -1077,15 +1077,23 @@ html[data-theme="dark"] .open-qt-btn {
   gap: 14px;
 }
 
-.bible-progress-actions {
-  display: inline-flex;
-  align-items: center;
+.bible-progress-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
   gap: 8px;
+  margin-top: 8px;
 }
 
-.bible-progress-text {
-  font-size: 0.8125rem;
+.bible-progress-count {
+  font-size: 0.9375rem;
   font-weight: 700;
+  color: var(--text-primary);
+}
+
+.bible-progress-pct {
+  font-size: 0.9375rem;
+  font-weight: 800;
   color: var(--accent);
 }
 

@@ -104,11 +104,12 @@
           <!-- 상단 통독률 + 모드 전환 -->
           <article class="paper-card bible-progress-card">
             <div class="card-header-row">
-              <p class="card-eyebrow">365 성경통독 · 개역한글판(1961)</p>
-              <div class="bible-progress-actions">
-                <span id="bibleProgressText" class="bible-progress-text">0 / 365일 (0.0%)</span>
-                <button type="button" id="bibleResetBtn" class="bible-reset-btn" disabled>초기화</button>
-              </div>
+              <p class="card-eyebrow">365 성경통독 · 개역한글판</p>
+              <button type="button" id="bibleResetBtn" class="bible-reset-btn" disabled>초기화</button>
+            </div>
+            <div class="bible-progress-summary">
+              <span id="bibleProgressCount" class="bible-progress-count">0 / 365일 완료</span>
+              <span id="bibleProgressPct" class="bible-progress-pct">0.0%</span>
             </div>
             <div class="progress-track" aria-hidden="true">
               <div id="bibleProgressFill" class="progress-fill" style="width: 0%;"></div>

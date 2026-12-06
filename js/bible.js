@@ -2,7 +2,8 @@ import { escapeHtml, showToast } from "./utils.js";
 import { saveBibleDoneSet } from "./storage.js";
 
 export function createBibleModule(state) {
-  const bibleProgressText = document.getElementById("bibleProgressText");
+  const bibleProgressCount = document.getElementById("bibleProgressCount");
+  const bibleProgressPct = document.getElementById("bibleProgressPct");
   const bibleProgressFill = document.getElementById("bibleProgressFill");
   const bibleResetBtn = document.getElementById("bibleResetBtn");
   const confirmResetModal = document.getElementById("confirmResetModal");
@@ -40,11 +41,12 @@ export function createBibleModule(state) {
   }
 
   function updateBibleProgressBar() {
-    if (!bibleProgressText || !bibleProgressFill) return;
+    if (!bibleProgressFill) return;
     const total = state.readingPlanDays.length || 365;
     const done = state.bibleDoneSet.size;
     const pct = ((done / total) * 100).toFixed(1);
-    bibleProgressText.textContent = `${done} / ${total}일 (${pct}%)`;
+    if (bibleProgressCount) bibleProgressCount.textContent = `${done} / ${total}일 완료`;
+    if (bibleProgressPct) bibleProgressPct.textContent = `${pct}%`;
     bibleProgressFill.style.width = `${Math.min(100, (done / total) * 100)}%`;
     if (bibleResetBtn) {
       bibleResetBtn.disabled = done === 0;
