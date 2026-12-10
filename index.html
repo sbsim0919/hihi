@@ -10,7 +10,7 @@
   <title>한구절 묵상 &amp; 365 성경통독</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=16" />
 </head>
 <body>
   <div class="app-shell">
@@ -48,6 +48,11 @@
             </svg>
           </button>
         </div>
+      </div>
+
+      <div id="accountStatusBar" class="account-status-bar">
+        <span id="accountBarText" class="account-bar-text">둘러보기 모드 · 로그인하면 기기 간 자동 저장</span>
+        <button type="button" id="accountActionBtn" class="account-action-btn is-login">로그인</button>
       </div>
 
       <div id="installGuideBanner" class="install-banner" role="region" aria-label="앱 설치 안내" hidden>
@@ -238,7 +243,14 @@
                 <div id="notesMonthProgressFill" class="progress-fill is-green" style="width: 0%;"></div>
               </div>
             </div>
+
+            <div class="bible-mode-switch" role="group" aria-label="묵상 보관함 보기 방식">
+              <button type="button" id="notesViewCalBtn" class="bible-mode-btn is-active" aria-pressed="true">달력 보기</button>
+              <button type="button" id="notesViewListBtn" class="bible-mode-btn" aria-pressed="false">묵상 보관함</button>
+            </div>
           </article>
+
+          <div id="notesArchiveListWrap" class="notes-archive-stack" hidden></div>
 
           <article id="notesCalendarCard" class="paper-card">
             <div class="calendar-header">
@@ -348,8 +360,48 @@
     </div>
   </div>
 
+  <!-- 회원가입 / 로그인 화면 -->
+  <div id="authScreenOverlay" class="auth-overlay" role="dialog" aria-modal="true" aria-labelledby="authScreenTitle" hidden>
+    <div class="auth-card">
+      <div class="auth-brand-wrap">
+        <img src="assets/werye-logo-light.png" alt="대한예수교장로회 위례교회" class="auth-logo logo-light" />
+        <img src="assets/werye-logo-dark.png" alt="대한예수교장로회 위례교회" class="auth-logo logo-dark" />
+        <h2 id="authScreenTitle" class="auth-title">한구절 묵상 &amp; 365 성경통독</h2>
+        <p class="auth-subtitle">로그인하면 나만의 묵상노트와 성경통독 기록이 안전하게 저장됩니다.</p>
+      </div>
+
+      <div class="auth-mode-tabs" role="group" aria-label="로그인 또는 회원가입 선택">
+        <button type="button" id="authTabLoginBtn" class="auth-tab-btn is-active" aria-pressed="true">로그인</button>
+        <button type="button" id="authTabSignupBtn" class="auth-tab-btn" aria-pressed="false">회원가입</button>
+      </div>
+
+      <form id="authForm" class="auth-form" novalidate>
+        <div id="authNameField" class="new-plan-field" hidden>
+          <label class="new-plan-label" for="authNameInput">이름 (성도명)</label>
+          <input type="text" id="authNameInput" class="plan-title-input" placeholder="예: 홍길동" autocomplete="name" />
+        </div>
+
+        <div class="new-plan-field">
+          <label class="new-plan-label" for="authEmailInput">이메일</label>
+          <input type="email" id="authEmailInput" class="plan-title-input" placeholder="example@email.com" autocomplete="email" required />
+        </div>
+
+        <div class="new-plan-field">
+          <label class="new-plan-label" for="authPasswordInput">비밀번호 (6자 이상)</label>
+          <input type="password" id="authPasswordInput" class="plan-title-input" placeholder="비밀번호를 입력해 주세요" autocomplete="current-password" minlength="6" required />
+        </div>
+
+        <div id="authErrorBox" class="auth-error-box" role="alert" hidden></div>
+
+        <button type="submit" id="authSubmitBtn" class="auth-submit-btn">로그인하기</button>
+      </form>
+
+      <button type="button" id="guestContinueBtn" class="auth-guest-btn">로그인 없이 먼저 둘러보기</button>
+    </div>
+  </div>
+
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=16"></script>
 </body>
 </html>

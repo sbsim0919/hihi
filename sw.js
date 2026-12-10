@@ -1,4 +1,4 @@
-const CACHE_NAME = "werye-qt-v14";
+const CACHE_NAME = "werye-qt-v16";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -13,6 +13,9 @@ const CORE_ASSETS = [
   "./data/bible/books_meta.json",
   "./js/storage.js",
   "./js/utils.js",
+  "./js/supabaseConfig.js",
+  "./js/supabaseSync.js",
+  "./js/auth.js",
   "./js/qt.js",
   "./js/notes.js",
   "./js/bible.js",
@@ -48,7 +51,7 @@ self.addEventListener("fetch", (event) => {
   if (isAppShell) {
     // 인터넷 연결 시 항상 최신 화면·디자인·스크립트를 먼저 불러오고, 오프라인일 때만 캐시 사용
     event.respondWith(
-      fetch(event.request)
+      fetch(event.request, { cache: "no-cache" })
         .then((networkRes) => {
           if (networkRes && networkRes.status === 200) {
             const clone = networkRes.clone();

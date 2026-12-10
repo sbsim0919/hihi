@@ -8,6 +8,7 @@ import {
   saveCustomPlans,
   writeStorage
 } from "./storage.js";
+import { deleteQtRecordFromDb } from "./supabaseSync.js";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
@@ -17,12 +18,83 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
   const nextMonthBtn = document.getElementById("nextMonthBtn");
   const calendarMonthTitle = document.getElementById("calendarMonthTitle");
   const calendarGrid = document.getElementById("calendarGrid");
+  const notesCalendarCard = document.getElementById("notesCalendarCard");
   const notesDetailCard = document.getElementById("notesDetailCard");
+  const notesArchiveListWrap = document.getElementById("notesArchiveListWrap");
+  const notesViewCalBtn = document.getElementById("notesViewCalBtn");
+  const notesViewListBtn = document.getElementById("notesViewListBtn");
   const notesMonthProgressLabel = document.getElementById("notesMonthProgressLabel");
   const notesMonthProgressPct = document.getElementById("notesMonthProgressPct");
   const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
   const exportBackupBtn = document.getElementById("exportBackupBtn");
   const importBackupInput = document.getElementById("importBackupInput");
+
+  let notesViewMode = "calendar"; // "calendar" | "list"
+
+  async function handleDeleteQtRecord(dateStr) {
+    if (!window.confirm(`${dateStr} 날짜의 묵상 기록(필사·빈칸·묵상노트)을 삭제할까요?`)) {
+      return;
+    }
+    delete state.qtRecords[dateStr];
+    persistRecords(state.qtRecords);
+    if (state.currentUser) {
+      await deleteQtRecordFromDb(state.currentUser.id, dateStr);
+    }
+    renderNotesTab();
+    if (typeof onBackupRestored === "function") onBackupRestored();
+    showToast("묵상 기록을 삭제했습니다.");
+  }
+
+  function renderArchiveList(entryMap) {
+    if (!notesArchiveListWrap) return;
+    const savedDates = Object.keys(state.qtRecords)
+      .filter((d) => hasAnyRecordActivity(state.qtRecords[d]))
+      .sort((a, b) => (a < b ? 1 : -1));
+
+    if (!savedDates.length) {
+      notesArchiveListWrap.innerHTML = `
+        <article class="paper-card">
+          <p class="card-body" style="margin:0;">아직 저장된 묵상 기록이 없습니다. '한구절 묵상'에서 첫 묵상을 남겨보세요!</p>
+        </article>
+      `;
+      return;
+    }
+
+    notesArchiveListWrap.innerHTML = savedDates
+      .map((dateStr) => {
+        const entry = entryMap.get(dateStr) || { date: dateStr, day_of_week: "", title: "묵상 기록", passage_ref: "" };
+        const rec = getRecord(state.qtRecords, dateStr);
+        const label = entry.day_of_week ? formatKoreanDate(entry) : dateStr;
+        return `
+          <article class="paper-card">
+            <div class="qt-hero-top">
+              <span class="qt-day-badge${entry.is_sunday ? " is-sunday" : ""}">${escapeHtml(label)}</span>
+              <span class="qt-ref-pill">${escapeHtml(entry.passage_ref || "")}</span>
+            </div>
+            <h3 class="card-title">${escapeHtml(entry.title || "묵상 기록")}</h3>
+            <div class="detail-badges-row">
+              <span class="detail-badge${rec.completed ? " is-done" : ""}">${rec.completed ? "묵상 완료 ✓" : "묵상 미완료"}</span>
+              ${rec.copyDone ? `<span class="detail-badge is-done">필사 완료 ✓</span>` : ""}
+            </div>
+            ${rec.noteText.trim() ? `<div class="detail-block"><p class="detail-block-label">묵상노트</p><p class="detail-block-text">${escapeHtml(rec.noteText)}</p></div>` : ""}
+            ${rec.sermonNoteText.trim() ? `<div class="detail-block"><p class="detail-block-label">주일 말씀 노트</p><p class="detail-block-text">${escapeHtml(rec.sermonNoteText)}</p></div>` : ""}
+            ${rec.copyText.trim() ? `<div class="detail-block"><p class="detail-block-label">한 구절 필사</p><p class="detail-block-text">${escapeHtml(rec.copyText)}</p></div>` : ""}
+            <div class="detail-actions-row">
+              <button type="button" class="open-qt-btn archive-edit-btn" data-archive-date="${dateStr}">수정하기</button>
+              <button type="button" class="delete-qt-record-btn archive-del-btn" data-archive-date="${dateStr}">삭제</button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    notesArchiveListWrap.querySelectorAll(".archive-edit-btn").forEach((btn) => {
+      btn.addEventListener("click", () => onOpenQtDate(btn.dataset.archiveDate));
+    });
+    notesArchiveListWrap.querySelectorAll(".archive-del-btn").forEach((btn) => {
+      btn.addEventListener("click", () => handleDeleteQtRecord(btn.dataset.archiveDate));
+    });
+  }
 
   function renderNotesTab() {
     if (!notesSummaryGrid || !calendarGrid || !notesDetailCard) return;
@@ -91,10 +163,28 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
       </div>
     `;
 
+    const isCal = notesViewMode === "calendar";
+    if (notesViewCalBtn) {
+      notesViewCalBtn.classList.toggle("is-active", isCal);
+      notesViewCalBtn.setAttribute("aria-pressed", String(isCal));
+    }
+    if (notesViewListBtn) {
+      notesViewListBtn.classList.toggle("is-active", !isCal);
+      notesViewListBtn.setAttribute("aria-pressed", String(!isCal));
+    }
+    if (notesCalendarCard) notesCalendarCard.hidden = !isCal;
+    if (notesDetailCard) notesDetailCard.hidden = !isCal;
+    if (notesArchiveListWrap) notesArchiveListWrap.hidden = isCal;
+
     const firstWeekday = new Date(year, month - 1, 1).getDay();
     const daysInMonth = new Date(year, month, 0).getDate();
     const todayIso = getTodayLocalIso();
     const entryMap = new Map(state.qtEntries.map((e) => [e.date, e]));
+
+    if (!isCal) {
+      renderArchiveList(entryMap);
+      return;
+    }
 
     let gridHtml = "";
     for (let i = 0; i < firstWeekday; i += 1) {
@@ -186,7 +276,10 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
 
       ${!hasNotes ? `<p class="card-note">아직 이 날 작성한 필사나 묵상노트가 없습니다. 아래 버튼을 눌러 오늘의 말씀을 묵상해 보세요.</p>` : ""}
 
-      <button type="button" id="openQtDateBtn" class="open-qt-btn">이 날 묵상 열기</button>
+      <div class="detail-actions-row">
+        <button type="button" id="openQtDateBtn" class="open-qt-btn">${hasNotes || rec.completed ? "묵상 수정하기" : "이 날 묵상 열기"}</button>
+        ${hasNotes || rec.completed ? `<button type="button" id="deleteQtDateBtn" class="delete-qt-record-btn">삭제</button>` : ""}
+      </div>
     `;
 
     const openQtDateBtn = document.getElementById("openQtDateBtn");
@@ -195,6 +288,27 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
         onOpenQtDate(entry.date);
       });
     }
+
+    const deleteQtDateBtn = document.getElementById("deleteQtDateBtn");
+    if (deleteQtDateBtn) {
+      deleteQtDateBtn.addEventListener("click", () => {
+        handleDeleteQtRecord(entry.date);
+      });
+    }
+  }
+
+  if (notesViewCalBtn) {
+    notesViewCalBtn.addEventListener("click", () => {
+      notesViewMode = "calendar";
+      renderNotesTab();
+    });
+  }
+
+  if (notesViewListBtn) {
+    notesViewListBtn.addEventListener("click", () => {
+      notesViewMode = "list";
+      renderNotesTab();
+    });
   }
 
   if (prevMonthBtn) {

@@ -8,7 +8,8 @@ export const STORAGE_KEYS = {
   bibleDone: "qt_app_bible_done_v1",
   customPlans: "qt_app_custom_plans_v1",
   activePlanId: "qt_app_active_plan_id",
-  hideInstallBanner: "qt_app_hide_install_banner"
+  hideInstallBanner: "qt_app_hide_install_banner",
+  guestMode: "qt_app_guest_mode"
 };
 
 let warnedStorageError = false;

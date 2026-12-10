@@ -1,5 +1,11 @@
 import { escapeHtml, showToast } from "./utils.js";
 import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js";
+import {
+  syncBibleDayInDb,
+  resetBiblePlanInDb,
+  upsertCustomPlanInDb,
+  deleteCustomPlanInDb
+} from "./supabaseSync.js";
 
 const SCOPE_LABELS = {
   all: "성경 전체",
@@ -329,12 +335,19 @@ export function createBibleModule(state) {
         const completeBtn = document.getElementById("bibleDayCompleteBtn");
         if (completeBtn) {
           completeBtn.addEventListener("click", () => {
+            let nextCompleted = false;
             if (planInfo.doneSet.has(state.currentPlanDay)) {
               planInfo.doneSet.delete(state.currentPlanDay);
+              nextCompleted = false;
             } else {
               planInfo.doneSet.add(state.currentPlanDay);
+              nextCompleted = true;
             }
             saveActivePlanDone(planInfo);
+            if (state.currentUser) {
+              const firstRef = planItem.refs && planItem.refs[0];
+              syncBibleDayInDb(state.currentUser.id, planInfo.id, state.currentPlanDay, firstRef, nextCompleted);
+            }
             updateDayOptionText(state.currentPlanDay);
             renderBibleTab();
           });
@@ -514,6 +527,9 @@ export function createBibleModule(state) {
       if (!planInfo.isCustom) return;
       state.customPlans = state.customPlans.filter((p) => p.id !== planInfo.id);
       saveCustomPlans(state.customPlans);
+      if (state.currentUser) {
+        deleteCustomPlanInDb(state.currentUser.id, planInfo.id);
+      }
       state.activePlanId = "default-365";
       writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
       const defaultInfo = getActivePlanInfo();
@@ -590,6 +606,9 @@ export function createBibleModule(state) {
       const planInfo = getActivePlanInfo();
       planInfo.doneSet.clear();
       saveActivePlanDone(planInfo);
+      if (state.currentUser) {
+        resetBiblePlanInDb(state.currentUser.id, planInfo.id);
+      }
       state.currentPlanDay = 1;
       populateBibleSelectors();
       renderBibleTab();
@@ -684,6 +703,9 @@ export function createBibleModule(state) {
 
       state.customPlans.push(newPlan);
       saveCustomPlans(state.customPlans);
+      if (state.currentUser) {
+        upsertCustomPlanInDb(state.currentUser.id, newPlan);
+      }
       state.activePlanId = newPlan.id;
       writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
       state.bibleMode = "plan";

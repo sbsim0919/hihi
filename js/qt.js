@@ -1,5 +1,6 @@
 import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js";
 import { getRecord, updateRecord } from "./storage.js";
+import { scheduleQtUpsert } from "./supabaseSync.js";
 
 export function createQtModule(state, onOpenPassage) {
   const prevDateBtn = document.getElementById("prevDateBtn");
@@ -72,6 +73,15 @@ export function createQtModule(state, onOpenPassage) {
     if (qtWeeklyStreakCount) {
       qtWeeklyStreakCount.textContent = String(calcStreakDays(state.qtRecords));
     }
+  }
+
+  function saveAndSyncQt(dateStr, patch, statusKey) {
+    const next = updateRecord(state.qtRecords, dateStr, patch);
+    if (statusKey) flashSaveStatus(statusKey);
+    if (state.currentUser) {
+      scheduleQtUpsert(state.currentUser.id, dateStr, next);
+    }
+    return next;
   }
 
   function flashSaveStatus(statusKey) {
@@ -395,8 +405,7 @@ export function createQtModule(state, onOpenPassage) {
         const pct = calcCopyProgress(val, entry.key_verse);
         if (copyCount) copyCount.textContent = `${val.length}자 입력 (${pct}%)`;
         if (copyProgressFill) copyProgressFill.style.width = `${pct}%`;
-        updateRecord(state.qtRecords, dateStr, { copyText: val });
-        flashSaveStatus("copy");
+        saveAndSyncQt(dateStr, { copyText: val }, "copy");
       });
     }
 
@@ -404,8 +413,7 @@ export function createQtModule(state, onOpenPassage) {
       copyDoneBtn.addEventListener("click", () => {
         const current = getRecord(state.qtRecords, dateStr);
         const nextDone = !current.copyDone;
-        updateRecord(state.qtRecords, dateStr, { copyDone: nextDone });
-        flashSaveStatus("copy");
+        saveAndSyncQt(dateStr, { copyDone: nextDone }, "copy");
         copyDoneBtn.classList.toggle("is-done", nextDone);
         copyDoneBtn.setAttribute("aria-pressed", String(nextDone));
         copyDoneBtn.textContent = nextDone ? "필사 완료 ✓" : "필사 완료 표시";
@@ -421,8 +429,7 @@ export function createQtModule(state, onOpenPassage) {
         input.style.width = `${dynamicW}px`;
         const currentBlanks = [...getRecord(state.qtRecords, dateStr).blanks];
         currentBlanks[idx] = input.value;
-        updateRecord(state.qtRecords, dateStr, { blanks: currentBlanks });
-        flashSaveStatus("blank");
+        saveAndSyncQt(dateStr, { blanks: currentBlanks }, "blank");
       });
     });
 
@@ -431,8 +438,7 @@ export function createQtModule(state, onOpenPassage) {
       autoResizeTextarea(noteInput);
       noteInput.addEventListener("input", () => {
         autoResizeTextarea(noteInput);
-        updateRecord(state.qtRecords, dateStr, { noteText: noteInput.value });
-        flashSaveStatus("note");
+        saveAndSyncQt(dateStr, { noteText: noteInput.value }, "note");
       });
     }
 
@@ -441,8 +447,7 @@ export function createQtModule(state, onOpenPassage) {
       autoResizeTextarea(sermonNoteInput);
       sermonNoteInput.addEventListener("input", () => {
         autoResizeTextarea(sermonNoteInput);
-        updateRecord(state.qtRecords, dateStr, { sermonNoteText: sermonNoteInput.value });
-        flashSaveStatus("sermon");
+        saveAndSyncQt(dateStr, { sermonNoteText: sermonNoteInput.value }, "sermon");
       });
     }
 
@@ -453,7 +458,7 @@ export function createQtModule(state, onOpenPassage) {
       completeBtn.addEventListener("click", () => {
         const current = getRecord(state.qtRecords, dateStr);
         const nextCompleted = !current.completed;
-        updateRecord(state.qtRecords, dateStr, { completed: nextCompleted });
+        saveAndSyncQt(dateStr, { completed: nextCompleted });
         completeBtn.classList.toggle("is-completed", nextCompleted);
         completeBtn.setAttribute("aria-pressed", String(nextCompleted));
         completeBtn.innerHTML = `<span>${nextCompleted ? `${labelText} 완료됨 ✓` : `${labelText} 완료하기`}</span>`;

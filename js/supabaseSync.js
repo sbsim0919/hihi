@@ -1,0 +1,245 @@
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js";
+import { showToast } from "./utils.js";
+
+let supabaseClient = null;
+let initPromise = null;
+const qtSaveTimers = new Map();
+
+export async function getSupabase() {
+  if (supabaseClient) return supabaseClient;
+  if (initPromise) return initPromise;
+
+  initPromise = (async () => {
+    try {
+      const mod = await import("https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm");
+      supabaseClient = mod.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: true,
+          autoRefreshToken: true,
+          detectSessionInUrl: true
+        }
+      });
+      return supabaseClient;
+    } catch {
+      return null;
+    }
+  })();
+
+  return initPromise;
+}
+
+export function getUserDisplayName(user) {
+  if (!user) return "";
+  const metaName = user.user_metadata && user.user_metadata.full_name;
+  if (metaName && String(metaName).trim()) return String(metaName).trim();
+  if (user.email) return user.email.split("@")[0];
+  return "성도";
+}
+
+export function translateAuthError(error) {
+  const msg = String((error && error.message) || "").toLowerCase();
+  if (msg.includes("invalid login credentials")) {
+    return "이메일 또는 비밀번호가 올바르지 않습니다.";
+  }
+  if (msg.includes("user already registered")) {
+    return "이미 가입된 이메일입니다. 로그인해 주세요.";
+  }
+  if (msg.includes("email not confirmed")) {
+    return "이메일 인증이 필요합니다. 받은 편지함을 확인하거나 관리자 설정을 확인해 주세요.";
+  }
+  if (msg.includes("password should be at least")) {
+    return "비밀번호는 6자 이상으로 입력해 주세요.";
+  }
+  if (msg.includes("invalid email") || msg.includes("unable to validate email")) {
+    return "올바른 이메일 주소 형식으로 입력해 주세요.";
+  }
+  return "요청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+}
+
+export async function signUpWithEmail({ name, email, password }) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { full_name: name }
+    }
+  });
+  if (error) throw error;
+  return data;
+}
+
+export async function signInWithEmail({ email, password }) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if (error) throw error;
+  return data;
+}
+
+export async function signOutUser() {
+  const sb = await getSupabase();
+  if (!sb) return;
+  await sb.auth.signOut();
+}
+
+export async function fetchUserAllData(userId) {
+  const sb = await getSupabase();
+  if (!sb || !userId) return null;
+
+  const [qtRes, bibleRes, plansRes] = await Promise.all([
+    sb.from("qt_records").select("*").eq("user_id", userId),
+    sb.from("bible_reading_logs").select("*").eq("user_id", userId).eq("is_completed", true),
+    sb.from("custom_reading_plans").select("*").eq("user_id", userId).order("created_at", { ascending: true })
+  ]);
+
+  if (qtRes.error || bibleRes.error || plansRes.error) {
+    return { error: qtRes.error || bibleRes.error || plansRes.error };
+  }
+
+  const qtRecords = {};
+  (qtRes.data || []).forEach((row) => {
+    qtRecords[row.qt_date] = {
+      copyText: row.verse_text || "",
+      copyDone: Boolean(row.copy_done),
+      blanks: Array.isArray(row.blanks_json) ? row.blanks_json : [],
+      noteText: row.reflection_text || "",
+      sermonNoteText: row.prayer_text || "",
+      completed: Boolean(row.is_completed),
+      updatedAt: row.updated_at || row.created_at || null
+    };
+  });
+
+  const defaultDoneSet = new Set();
+  const planDoneMap = new Map();
+  (bibleRes.data || []).forEach((row) => {
+    const pid = row.plan_id || "default-365";
+    const dayNum = Number(row.day_num);
+    if (!dayNum) return;
+    if (pid === "default-365") {
+      defaultDoneSet.add(dayNum);
+    } else {
+      if (!planDoneMap.has(pid)) planDoneMap.set(pid, []);
+      planDoneMap.get(pid).push(dayNum);
+    }
+  });
+
+  const customPlans = (plansRes.data || []).map((row) => ({
+    id: row.plan_id,
+    title: row.title,
+    scope: row.scope,
+    totalDays: Number(row.total_days) || 90,
+    createdAt: row.created_at,
+    doneDays: (planDoneMap.get(row.plan_id) || []).sort((a, b) => a - b)
+  }));
+
+  return { qtRecords, defaultDoneSet, customPlans };
+}
+
+export function scheduleQtUpsert(userId, dateStr, record) {
+  if (!userId || !dateStr) return;
+  if (qtSaveTimers.has(dateStr)) {
+    clearTimeout(qtSaveTimers.get(dateStr));
+  }
+  const timer = setTimeout(async () => {
+    qtSaveTimers.delete(dateStr);
+    const sb = await getSupabase();
+    if (!sb) return;
+    const payload = {
+      user_id: userId,
+      qt_date: dateStr,
+      verse_text: record.copyText || "",
+      reflection_text: record.noteText || "",
+      prayer_text: record.sermonNoteText || "",
+      copy_done: Boolean(record.copyDone),
+      blanks_json: Array.isArray(record.blanks) ? record.blanks : [],
+      is_completed: Boolean(record.completed),
+      updated_at: new Date().toISOString()
+    };
+    const { error } = await sb
+      .from("qt_records")
+      .upsert(payload, { onConflict: "user_id,qt_date" });
+    if (error) {
+      showToast("클라우드 저장 중 오류가 발생했습니다. SQL 테이블 설정을 확인해 주세요.");
+    }
+  }, 350);
+  qtSaveTimers.set(dateStr, timer);
+}
+
+export async function deleteQtRecordFromDb(userId, dateStr) {
+  if (!userId || !dateStr) return true;
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const { error } = await sb
+    .from("qt_records")
+    .delete()
+    .eq("user_id", userId)
+    .eq("qt_date", dateStr);
+  return !error;
+}
+
+export async function syncBibleDayInDb(userId, planId, dayNum, refInfo, isCompleted) {
+  if (!userId) return;
+  const sb = await getSupabase();
+  if (!sb) return;
+
+  if (isCompleted) {
+    await sb.from("bible_reading_logs").upsert(
+      {
+        user_id: userId,
+        plan_id: planId,
+        day_num: dayNum,
+        book_name: (refInfo && refInfo.bookName) || "",
+        chapter: Number((refInfo && refInfo.chapter) || 1),
+        is_completed: true,
+        updated_at: new Date().toISOString()
+      },
+      { onConflict: "user_id,plan_id,day_num" }
+    );
+  } else {
+    await sb
+      .from("bible_reading_logs")
+      .delete()
+      .eq("user_id", userId)
+      .eq("plan_id", planId)
+      .eq("day_num", dayNum);
+  }
+}
+
+export async function resetBiblePlanInDb(userId, planId) {
+  if (!userId) return;
+  const sb = await getSupabase();
+  if (!sb) return;
+  await sb
+    .from("bible_reading_logs")
+    .delete()
+    .eq("user_id", userId)
+    .eq("plan_id", planId);
+}
+
+export async function upsertCustomPlanInDb(userId, plan) {
+  if (!userId || !plan) return;
+  const sb = await getSupabase();
+  if (!sb) return;
+  await sb.from("custom_reading_plans").upsert(
+    {
+      user_id: userId,
+      plan_id: plan.id,
+      title: plan.title,
+      scope: plan.scope,
+      total_days: Number(plan.totalDays) || 90
+    },
+    { onConflict: "user_id,plan_id" }
+  );
+}
+
+export async function deleteCustomPlanInDb(userId, planId) {
+  if (!userId || !planId) return;
+  const sb = await getSupabase();
+  if (!sb) return;
+  await Promise.all([
+    sb.from("custom_reading_plans").delete().eq("user_id", userId).eq("plan_id", planId),
+    sb.from("bible_reading_logs").delete().eq("user_id", userId).eq("plan_id", planId)
+  ]);
+}

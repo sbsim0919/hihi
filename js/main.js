@@ -10,6 +10,8 @@ import {
 import { createQtModule } from "./qt.js";
 import { createNotesModule } from "./notes.js";
 import { createBibleModule } from "./bible.js";
+import { createAuthModule } from "./auth.js";
+import { fetchUserAllData } from "./supabaseSync.js";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -33,6 +35,7 @@ const navTabs = document.querySelectorAll(".nav-tab");
 const tabPanels = document.querySelectorAll(".tab-panel");
 
 const state = {
+  currentUser: null,
   qtEntries: [],
   currentDateIndex: 0,
   qtRecords: loadAllRecords(),
@@ -239,6 +242,30 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+const authModule = createAuthModule(state, {
+  async onSignedIn(user) {
+    const cloudData = await fetchUserAllData(user.id);
+    if (cloudData && !cloudData.error) {
+      state.qtRecords = cloudData.qtRecords;
+      state.bibleDoneSet = cloudData.defaultDoneSet;
+      state.customPlans = cloudData.customPlans;
+      qtModule.renderCurrentQt();
+      notesModule.renderNotesTab();
+      bibleModule.populateBibleSelectors();
+      bibleModule.renderBibleTab();
+    }
+  },
+  onSignedOut() {
+    state.qtRecords = loadAllRecords();
+    state.bibleDoneSet = loadBibleDoneSet();
+    state.customPlans = loadCustomPlans();
+    qtModule.renderCurrentQt();
+    notesModule.renderNotesTab();
+    bibleModule.populateBibleSelectors();
+    bibleModule.renderBibleTab();
+  }
+});
+
 // 초기 설정 복원 및 데이터 로드
 applyTheme(readStorage(STORAGE_KEYS.theme, "light"));
 applyFontSize(readStorage(STORAGE_KEYS.fontSize, "md"));
@@ -246,3 +273,4 @@ applyTab(readStorage(STORAGE_KEYS.activeTab, "qt"));
 qtModule.loadQtData(() => {
   notesModule.renderNotesTab();
 });
+authModule.initAuth();
