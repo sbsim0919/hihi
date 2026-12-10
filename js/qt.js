@@ -1,4 +1,4 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast } from "./utils.js";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js";
 import { getRecord, updateRecord } from "./storage.js";
 
 export function createQtModule(state, onOpenPassage) {
@@ -9,8 +9,70 @@ export function createQtModule(state, onOpenPassage) {
   const qtDateDisplay = document.getElementById("qtDateDisplay");
   const qtNoticeBanner = document.getElementById("qtNoticeBanner");
   const qtContentArea = document.getElementById("qtContentArea");
+  const qtWeeklyDays = document.getElementById("qtWeeklyDays");
+  const qtWeeklyStreakCount = document.getElementById("qtWeeklyStreakCount");
 
+  const WEEK_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
   const saveStatusTimers = {};
+
+  function renderWeeklyStrip(currentEntry) {
+    if (!qtWeeklyDays || !currentEntry) return;
+
+    const parts = currentEntry.date.split("-").map(Number);
+    const baseDate = new Date(parts[0], parts[1] - 1, parts[2]);
+    // 월요일 = 0, ..., 일요일 = 6
+    const offsetFromMonday = (baseDate.getDay() + 6) % 7;
+    const monday = new Date(baseDate);
+    monday.setDate(baseDate.getDate() - offsetFromMonday);
+
+    const entryMap = new Map(state.qtEntries.map((e, i) => [e.date, i]));
+    const toIso = (d) => {
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, "0");
+      const day = String(d.getDate()).padStart(2, "0");
+      return `${y}-${m}-${day}`;
+    };
+
+    let html = "";
+    for (let i = 0; i < 7; i += 1) {
+      const d = new Date(monday);
+      d.setDate(monday.getDate() + i);
+      const iso = toIso(d);
+      const hasEntry = entryMap.has(iso);
+      const rec = state.qtRecords[iso];
+      const isDone = Boolean(rec && rec.completed);
+      const isSelected = iso === currentEntry.date;
+
+      const classes = [
+        "week-day-circle",
+        isDone ? "is-done" : "",
+        isSelected ? "is-selected" : ""
+      ].filter(Boolean).join(" ");
+
+      html += `
+        <button type="button" class="${classes}" data-week-date="${iso}" ${hasEntry ? "" : "disabled"} aria-label="${d.getMonth() + 1}월 ${d.getDate()}일 ${WEEK_LABELS[i]}요일${isDone ? " 묵상 완료" : ""}" aria-pressed="${isSelected}">
+          ${WEEK_LABELS[i]}
+        </button>
+      `;
+    }
+
+    qtWeeklyDays.innerHTML = html;
+    qtWeeklyDays.querySelectorAll(".week-day-circle[data-week-date]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetIdx = entryMap.get(btn.dataset.weekDate);
+        if (typeof targetIdx === "number") {
+          state.currentDateIndex = targetIdx;
+          qtNoticeBanner.hidden = true;
+          renderCurrentQt();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+      });
+    });
+
+    if (qtWeeklyStreakCount) {
+      qtWeeklyStreakCount.textContent = String(calcStreakDays(state.qtRecords));
+    }
+  }
 
   function flashSaveStatus(statusKey) {
     const el = qtContentArea.querySelector(`[data-save-status="${statusKey}"]`);
@@ -398,6 +460,7 @@ export function createQtModule(state, onOpenPassage) {
         if (heroDoneBadge) {
           heroDoneBadge.hidden = !nextCompleted;
         }
+        renderWeeklyStrip(entry);
       });
     }
   }
@@ -413,6 +476,7 @@ export function createQtModule(state, onOpenPassage) {
     prevDateBtn.disabled = state.currentDateIndex <= 0;
     nextDateBtn.disabled = state.currentDateIndex >= state.qtEntries.length - 1;
     todayDateBtn.disabled = entry.date === todayIso;
+    renderWeeklyStrip(entry);
 
     if (entry.sunday_type === "family_worship") {
       qtContentArea.innerHTML = renderFamilyWorshipCards(entry, record);

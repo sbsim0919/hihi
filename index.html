@@ -103,25 +103,46 @@
     <main class="main-content" id="mainContent">
       <!-- 탭 1: 오늘의 큐티 -->
       <section id="panel-qt" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-qt">
-        <div class="date-nav-bar" aria-label="큐티 날짜 이동">
-          <button type="button" id="prevDateBtn" class="date-arrow-btn" aria-label="이전 날짜">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="15 18 9 12 15 6"></polyline>
-            </svg>
-          </button>
+        <div class="qt-top-hub-card">
+          <div class="date-nav-row" aria-label="큐티 날짜 이동">
+            <button type="button" id="prevDateBtn" class="date-arrow-btn" aria-label="이전 날짜">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="15 18 9 12 15 6"></polyline>
+              </svg>
+            </button>
 
-          <label class="date-picker-label" for="qtDateInput">
-            <span id="qtDateDisplay" class="date-display-text">불러오는 중...</span>
-            <input type="date" id="qtDateInput" class="date-input-hidden" aria-label="날짜 선택" />
-          </label>
+            <label class="date-picker-label" for="qtDateInput">
+              <svg class="date-cal-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                <line x1="16" y1="2" x2="16" y2="6"></line>
+                <line x1="8" y1="2" x2="8" y2="6"></line>
+                <line x1="3" y1="10" x2="21" y2="10"></line>
+              </svg>
+              <span id="qtDateDisplay" class="date-display-text">불러오는 중...</span>
+              <input type="date" id="qtDateInput" class="date-input-hidden" aria-label="날짜 선택" />
+            </label>
 
-          <button type="button" id="nextDateBtn" class="date-arrow-btn" aria-label="다음 날짜">
-            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="9 18 15 12 9 6"></polyline>
-            </svg>
-          </button>
+            <button type="button" id="nextDateBtn" class="date-arrow-btn" aria-label="다음 날짜">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
 
-          <button type="button" id="todayDateBtn" class="today-btn">오늘</button>
+            <button type="button" id="todayDateBtn" class="today-btn">오늘</button>
+          </div>
+
+          <div class="weekly-streak-strip" aria-label="주간 묵상 현황">
+            <div id="qtWeeklyDays" class="weekly-days-row" role="group" aria-label="이번 주 묵상 요일"></div>
+            <div class="weekly-streak-meta" aria-label="연속 묵상일">
+              <span class="weekly-streak-label">연속일</span>
+              <svg class="sprout-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 20V11"></path>
+                <path d="M12 11C12 7 8.5 4.5 4 5c.5 4.5 3.5 7 8 6z"></path>
+                <path d="M12 13c0-4 3.5-6.5 8-6-.5 4.5-3.5 7-8 6z"></path>
+              </svg>
+              <strong id="qtWeeklyStreakCount" class="weekly-streak-num">0</strong>
+            </div>
+          </div>
         </div>
 
         <div id="qtNoticeBanner" class="notice-banner" hidden></div>
@@ -199,12 +220,21 @@
       <!-- 탭 3: 내 묵상노트 -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
-          <article id="notesSummaryCard" class="paper-card">
+          <article id="notesSummaryCard" class="paper-card notes-summary-card">
             <div class="card-header-row">
               <p class="card-eyebrow">나의 묵상 요약</p>
               <span id="notesStreakBadge" class="streak-pill">오늘 묵상 시작</span>
             </div>
             <div id="notesSummaryGrid" class="notes-summary-grid"></div>
+            <div id="notesMonthProgressWrap" class="notes-month-progress">
+              <div class="notes-month-progress-top">
+                <span id="notesMonthProgressLabel" class="notes-month-progress-label">12월 묵상 달성률</span>
+                <strong id="notesMonthProgressPct" class="notes-month-progress-pct">0%</strong>
+              </div>
+              <div class="progress-track" aria-hidden="true">
+                <div id="notesMonthProgressFill" class="progress-fill is-green" style="width: 0%;"></div>
+              </div>
+            </div>
           </article>
 
           <article id="notesCalendarCard" class="paper-card">

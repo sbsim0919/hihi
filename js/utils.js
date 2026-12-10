@@ -21,6 +21,35 @@ export function formatKoreanDate(entry) {
   return `${month}월 ${day}일 (${entry.day_of_week})`;
 }
 
+export function calcStreakDays(qtRecords) {
+  const today = new Date();
+  const toIso = (d) => {
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, "0");
+    const day = String(d.getDate()).padStart(2, "0");
+    return `${y}-${m}-${day}`;
+  };
+
+  let cursor = new Date(today);
+  const todayRec = qtRecords[toIso(cursor)];
+  if (!todayRec || !todayRec.completed) {
+    cursor.setDate(cursor.getDate() - 1);
+  }
+
+  let streak = 0;
+  while (true) {
+    const iso = toIso(cursor);
+    const rec = qtRecords[iso];
+    if (rec && rec.completed) {
+      streak += 1;
+      cursor.setDate(cursor.getDate() - 1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
 let toastTimer = null;
 export function showToast(message) {
   const el = document.getElementById("appToast");

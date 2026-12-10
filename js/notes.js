@@ -1,4 +1,4 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast } from "./utils.js";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js";
 import {
   STORAGE_KEYS,
   getRecord,
@@ -18,37 +18,11 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
   const calendarMonthTitle = document.getElementById("calendarMonthTitle");
   const calendarGrid = document.getElementById("calendarGrid");
   const notesDetailCard = document.getElementById("notesDetailCard");
+  const notesMonthProgressLabel = document.getElementById("notesMonthProgressLabel");
+  const notesMonthProgressPct = document.getElementById("notesMonthProgressPct");
+  const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
   const exportBackupBtn = document.getElementById("exportBackupBtn");
   const importBackupInput = document.getElementById("importBackupInput");
-
-  function calcStreakDays() {
-    const today = new Date();
-    const toIso = (d) => {
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    };
-
-    let cursor = new Date(today);
-    const todayRec = state.qtRecords[toIso(cursor)];
-    if (!todayRec || !todayRec.completed) {
-      cursor.setDate(cursor.getDate() - 1);
-    }
-
-    let streak = 0;
-    while (true) {
-      const iso = toIso(cursor);
-      const rec = state.qtRecords[iso];
-      if (rec && rec.completed) {
-        streak += 1;
-        cursor.setDate(cursor.getDate() - 1);
-      } else {
-        break;
-      }
-    }
-    return streak;
-  }
 
   function renderNotesTab() {
     if (!notesSummaryGrid || !calendarGrid || !notesDetailCard) return;
@@ -84,17 +58,28 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
       }
     });
 
-    const streakDays = calcStreakDays();
-    const summaryHeader = document.querySelector("#notesSummaryCard .card-header-row");
+    const streakDays = calcStreakDays(state.qtRecords);
     const streakBadge = document.getElementById("notesStreakBadge");
     if (streakBadge) {
-      streakBadge.textContent = streakDays > 0 ? `연속 묵상 ${streakDays}일째` : "오늘 묵상 시작";
+      streakBadge.textContent = streakDays > 0 ? `연속 묵상 🌱 ${streakDays}일째` : "오늘 묵상 시작 🌱";
+    }
+
+    const totalMonthDays = monthEntries.length || 1;
+    const monthPct = Math.round((completedCount / totalMonthDays) * 100);
+    if (notesMonthProgressLabel) {
+      notesMonthProgressLabel.textContent = `${month}월 묵상 달성률 (${completedCount}/${totalMonthDays}일)`;
+    }
+    if (notesMonthProgressPct) {
+      notesMonthProgressPct.textContent = `${monthPct}%`;
+    }
+    if (notesMonthProgressFill) {
+      notesMonthProgressFill.style.width = `${Math.min(100, monthPct)}%`;
     }
 
     notesSummaryGrid.innerHTML = `
-      <div class="summary-stat-box">
+      <div class="summary-stat-box is-highlight">
         <span class="summary-stat-num">${completedCount}일</span>
-        <span class="summary-stat-label">${month}월 묵상 완료</span>
+        <span class="summary-stat-label">묵상 완료</span>
       </div>
       <div class="summary-stat-box">
         <span class="summary-stat-num">${copyDoneCount}회</span>

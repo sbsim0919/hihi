@@ -437,8 +437,27 @@ html[data-theme="dark"] .icon-moon {
 }
 
 /* ==========================================================================
-   오늘의 큐티 - 날짜 이동 바 & 묵상 카드
+   오늘의 큐티 - 통합 날짜 & 주간 묵상 체크 카드
    ========================================================================== */
+.qt-top-hub-card {
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border);
+  border-radius: 16px;
+  padding: 10px 10px 12px;
+  margin-bottom: 14px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.date-nav-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
 .date-nav-bar {
   display: flex;
   align-items: center;
@@ -457,8 +476,8 @@ html[data-theme="dark"] .icon-moon {
   border: none;
   background-color: var(--bg-surface-soft);
   color: var(--text-primary);
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
   border-radius: 10px;
   display: inline-flex;
   align-items: center;
@@ -479,22 +498,135 @@ html[data-theme="dark"] .icon-moon {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 36px;
-  border-radius: 10px;
+  gap: 6px;
+  min-height: 40px;
+  border-radius: 11px;
+  background-color: var(--accent-soft);
   cursor: pointer;
-  padding: 0 8px;
+  padding: 0 10px;
 }
 
 .date-picker-label:hover {
-  background-color: var(--bg-surface-soft);
+  opacity: 0.92;
+}
+
+.date-cal-icon {
+  color: var(--accent);
+  flex-shrink: 0;
 }
 
 .date-display-text {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 1.08rem;
+  font-weight: 800;
   color: var(--text-primary);
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
   white-space: nowrap;
+}
+
+.weekly-streak-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  background-color: var(--bg-surface-soft);
+  border-radius: 13px;
+  padding: 8px 8px;
+}
+
+.weekly-days-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+
+.week-day-circle {
+  appearance: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+
+.week-day-circle:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.week-day-circle.is-selected {
+  border: 2px solid #2A7D4F;
+  color: #2A7D4F;
+  font-weight: 800;
+}
+
+html[data-theme="dark"] .week-day-circle.is-selected {
+  border-color: #59C486;
+  color: #59C486;
+}
+
+.week-day-circle.is-done {
+  background-color: #2A7D4F;
+  border-color: #2A7D4F;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .week-day-circle.is-done {
+  background-color: #4BB878;
+  border-color: #4BB878;
+  color: #122118;
+}
+
+.week-day-circle.is-done.is-selected {
+  box-shadow: 0 0 0 2px var(--bg-surface-soft), 0 0 0 4px #2A7D4F;
+}
+
+html[data-theme="dark"] .week-day-circle.is-done.is-selected {
+  box-shadow: 0 0 0 2px var(--bg-surface-soft), 0 0 0 4px #59C486;
+}
+
+.weekly-streak-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.weekly-streak-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.sprout-icon {
+  color: #2A7D4F;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .sprout-icon {
+  color: #59C486;
+}
+
+.weekly-streak-num {
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: #2A7D4F;
+}
+
+html[data-theme="dark"] .weekly-streak-num {
+  color: #59C486;
 }
 
 .date-input-hidden {
@@ -858,34 +990,95 @@ html[data-theme="dark"] .qt-complete-btn.is-completed {
   gap: 14px;
 }
 
+.notes-summary-card {
+  border-width: 1.5px;
+}
+
 .notes-summary-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 8px;
-  margin-top: 8px;
+  margin-top: 10px;
 }
 
 .summary-stat-box {
   background-color: var(--bg-surface-soft);
-  border-radius: 12px;
-  padding: 12px 8px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 8px;
   text-align: center;
+}
+
+.summary-stat-box.is-highlight {
+  background-color: #EAF5EE;
+  border-color: #C2DFCD;
+}
+
+html[data-theme="dark"] .summary-stat-box.is-highlight {
+  background-color: #1A2B21;
+  border-color: #2E4B39;
 }
 
 .summary-stat-num {
   display: block;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 800;
   color: var(--accent);
   line-height: 1.2;
 }
 
+.summary-stat-box.is-highlight .summary-stat-num {
+  color: #2A7D4F;
+}
+
+html[data-theme="dark"] .summary-stat-box.is-highlight .summary-stat-num {
+  color: #59C486;
+}
+
 .summary-stat-label {
   display: block;
-  margin-top: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--text-muted);
+  margin-top: 5px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.notes-month-progress {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+
+.notes-month-progress-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notes-month-progress-label {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+}
+
+.notes-month-progress-pct {
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #2A7D4F;
+}
+
+html[data-theme="dark"] .notes-month-progress-pct {
+  color: #59C486;
+}
+
+.progress-fill.is-green {
+  background-color: #2A7D4F;
+}
+
+html[data-theme="dark"] .progress-fill.is-green {
+  background-color: #59C486;
 }
 
 .calendar-header {
@@ -1694,6 +1887,17 @@ html[data-theme="dark"] .nav-tab.is-active {
   .nav-tab span {
     font-size: 0.76rem;
   }
+  .week-day-circle {
+    width: 25px;
+    height: 25px;
+    font-size: 0.7rem;
+  }
+  .weekly-days-row {
+    gap: 3px;
+  }
+  .date-display-text {
+    font-size: 0.98rem;
+  }
 }
 
 .qt-done-pill {
@@ -1755,13 +1959,23 @@ html[data-theme="dark"] .qt-done-pill {
 }
 
 .streak-pill {
-  display: inline-block;
-  font-size: 0.76rem;
-  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 800;
   padding: 4px 10px;
   border-radius: 999px;
-  background-color: var(--accent-soft);
-  color: var(--accent);
+  background-color: #EAF5EE;
+  border: 1px solid #C2DFCD;
+  color: #2A7D4F;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .streak-pill {
+  background-color: #1A2B21;
+  border-color: #2E4B39;
+  color: #59C486;
 }
 
 .bible-header-actions {
