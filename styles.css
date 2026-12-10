@@ -12,10 +12,10 @@
   --bg-nav: rgba(255, 255, 255, 0.96);
 
   --text-primary: #2B2520;
-  --text-secondary: #5E5349;
-  --text-muted: #8A7E72;
+  --text-secondary: #4D433A;
+  --text-muted: #655B50;
 
-  --accent: #8B6339;
+  --accent: #7A5229;
   --accent-soft: #F1E7D8;
   --border: #E5DDD0;
   --shadow-card: 0 4px 16px rgba(43, 37, 32, 0.05);
@@ -45,8 +45,8 @@ html[data-theme="dark"] {
   --bg-nav: rgba(35, 32, 28, 0.96);
 
   --text-primary: #F1ECE4;
-  --text-secondary: #C8BFB3;
-  --text-muted: #968D82;
+  --text-secondary: #D4CBBF;
+  --text-muted: #B0A69B;
 
   --accent: #D7B07E;
   --accent-soft: #332B22;
@@ -252,11 +252,11 @@ html[data-theme="dark"] .logo-dark {
   background: transparent;
   color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
   line-height: 1;
-  min-width: 32px;
-  height: 30px;
+  min-width: 34px;
+  height: 34px;
   padding: 0 7px;
   border-radius: 999px;
   cursor: pointer;
@@ -274,9 +274,9 @@ html[data-theme="dark"] .logo-dark {
 }
 
 .font-step-label {
-  min-width: 50px;
+  min-width: 52px;
   text-align: center;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
   color: var(--accent);
   white-space: nowrap;
@@ -375,6 +375,7 @@ html[data-theme="dark"] .icon-moon {
   color: var(--text-primary);
   letter-spacing: -0.02em;
   line-height: 1.35;
+  word-break: keep-all;
 }
 
 .card-eyebrow::before {
@@ -525,31 +526,44 @@ html[data-theme="dark"] .icon-moon {
 
 .weekly-streak-strip {
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
+  flex-direction: column;
+  gap: 9px;
   background-color: var(--bg-surface-soft);
   border-radius: 13px;
-  padding: 8px 8px;
+  padding: 10px 12px 11px;
+}
+
+.weekly-strip-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.weekly-strip-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-secondary);
 }
 
 .weekly-days-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  justify-items: center;
   align-items: center;
   gap: 4px;
-  min-width: 0;
 }
 
 .week-day-circle {
   appearance: none;
-  width: 28px;
-  height: 28px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: 1.5px solid var(--border);
   background-color: var(--bg-surface);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.75rem;
+  font-size: 0.88rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -605,13 +619,13 @@ html[data-theme="dark"] .week-day-circle.is-done.is-selected {
 }
 
 .weekly-streak-label {
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
   color: var(--text-secondary);
 }
 
 .sprout-icon {
-  color: #2A7D4F;
+  color: #1F6B41;
   flex-shrink: 0;
 }
 
@@ -620,9 +634,9 @@ html[data-theme="dark"] .sprout-icon {
 }
 
 .weekly-streak-num {
-  font-size: 0.96rem;
+  font-size: 1rem;
   font-weight: 800;
-  color: #2A7D4F;
+  color: #1F6B41;
 }
 
 html[data-theme="dark"] .weekly-streak-num {
@@ -644,9 +658,10 @@ html[data-theme="dark"] .weekly-streak-num {
   background-color: var(--accent-soft);
   color: var(--accent);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  padding: 7px 11px;
+  min-height: 38px;
+  padding: 0 13px;
   border-radius: 999px;
   cursor: pointer;
   flex-shrink: 0;
@@ -720,9 +735,10 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
   background-color: var(--bg-surface-soft);
   color: var(--accent);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  padding: 5px 10px;
+  min-height: 38px;
+  padding: 0 12px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
@@ -845,12 +861,12 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 
 .copy-guide-verse {
   margin: 6px 0 10px;
-  padding: 12px 14px;
+  padding: 13px 15px;
   background-color: var(--bg-surface-soft);
   border-radius: 10px;
-  font-size: var(--fs-note);
+  font-size: var(--fs-body);
   line-height: var(--lh-body);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   white-space: pre-line;
   word-break: keep-all;
   user-select: none;
@@ -880,7 +896,7 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 
 .qt-textarea::placeholder {
   color: var(--text-muted);
-  opacity: 0.75;
+  opacity: 0.92;
 }
 
 .copy-footer-row {
@@ -892,7 +908,8 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
 }
 
 .char-count {
-  font-size: 0.78rem;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--text-muted);
 }
 
@@ -902,9 +919,10 @@ html[data-theme="dark"] .qt-day-badge.is-sunday {
   background-color: var(--bg-surface-soft);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
-  padding: 7px 13px;
+  min-height: 40px;
+  padding: 0 15px;
   border-radius: 999px;
   cursor: pointer;
   transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
@@ -1104,18 +1122,26 @@ html[data-theme="dark"] .progress-fill.is-green {
 }
 
 .calendar-weekdays span {
-  font-size: 0.75rem;
+  font-size: 0.84rem;
   font-weight: 700;
   color: var(--text-muted);
   padding: 4px 0;
 }
 
 .calendar-weekdays span.is-sun {
-  color: #B85C4F;
+  color: #A94438;
 }
 
 .calendar-weekdays span.is-sat {
-  color: #5C7A99;
+  color: #3E6690;
+}
+
+html[data-theme="dark"] .calendar-weekdays span.is-sun {
+  color: #F28B82;
+}
+
+html[data-theme="dark"] .calendar-weekdays span.is-sat {
+  color: #8AB4F8;
 }
 
 .calendar-grid {
@@ -1327,10 +1353,15 @@ html[data-theme="dark"] .open-qt-btn {
   gap: 14px;
 }
 
+.bible-progress-card .card-header-row {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
 .bible-card-top-actions {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 8px;
   flex-shrink: 0;
 }
 
@@ -1340,9 +1371,10 @@ html[data-theme="dark"] .open-qt-btn {
   background-color: var(--accent-soft);
   color: var(--accent);
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1404,11 +1436,12 @@ html[data-theme="dark"] .open-qt-btn {
   appearance: none;
   border: 1px solid var(--border);
   background-color: var(--bg-surface-soft);
-  color: var(--text-muted);
+  color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.72rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  padding: 4px 10px;
+  min-height: 36px;
+  padding: 0 12px;
   border-radius: 999px;
   white-space: nowrap;
   flex-shrink: 0;
@@ -1458,8 +1491,9 @@ html[data-theme="dark"] .open-qt-btn {
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   font-weight: 700;
+  min-height: 40px;
   padding: 8px 10px;
   border-radius: 9px;
   cursor: pointer;
@@ -1470,6 +1504,12 @@ html[data-theme="dark"] .open-qt-btn {
   background-color: var(--bg-surface);
   color: var(--accent);
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+html[data-theme="dark"] .bible-mode-btn.is-active {
+  background-color: var(--accent);
+  color: #191714;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
 }
 
 .bible-select-wrap {
@@ -1534,13 +1574,13 @@ html[data-theme="dark"] .open-qt-btn {
   align-items: center;
   justify-content: center;
   gap: 4px;
-  height: 32px;
-  padding: 0 11px;
+  height: 38px;
+  padding: 0 13px;
   border-radius: 999px;
   border: 1px solid var(--border);
   background-color: var(--accent-soft);
   color: var(--accent);
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
@@ -1712,9 +1752,10 @@ html[data-theme="dark"] .modal-btn-primary {
   background-color: var(--bg-surface-soft);
   color: var(--text-secondary);
   font-family: inherit;
-  font-size: 0.78rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  padding: 7px 4px;
+  min-height: 38px;
+  padding: 6px 4px;
   border-radius: 10px;
   cursor: pointer;
 }
@@ -1888,9 +1929,9 @@ html[data-theme="dark"] .nav-tab.is-active {
     font-size: 0.76rem;
   }
   .week-day-circle {
-    width: 25px;
-    height: 25px;
-    font-size: 0.7rem;
+    width: 35px;
+    height: 35px;
+    font-size: 0.84rem;
   }
   .weekly-days-row {
     gap: 3px;
@@ -1923,14 +1964,14 @@ html[data-theme="dark"] .qt-done-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: 32px;
+  height: 38px;
   border: 1px solid var(--border);
   background-color: var(--bg-surface-soft);
-  color: var(--text-secondary);
+  color: var(--text-primary);
   font-family: inherit;
-  font-size: 0.76rem;
+  font-size: 0.84rem;
   font-weight: 700;
-  padding: 0 11px;
+  padding: 0 13px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
