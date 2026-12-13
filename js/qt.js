@@ -15,6 +15,7 @@ export function createQtModule(state, onOpenPassage) {
 
   const WEEK_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
   const saveStatusTimers = {};
+  let showBlankHints = true;
 
   function renderWeeklyStrip(currentEntry) {
     if (!qtWeeklyDays || !currentEntry) return;
@@ -109,7 +110,7 @@ export function createQtModule(state, onOpenPassage) {
     return { index: state.qtEntries.length - 1, isExactToday: false, todayIso };
   }
 
-  function renderBlankInteractiveHtml(maskedText, savedBlanks) {
+  function renderBlankInteractiveHtml(maskedText, savedBlanks, answers = []) {
     const tokenRegex = /\(([＿_\s]+)\)/g;
     let lastIndex = 0;
     let blankIdx = 0;
@@ -119,10 +120,13 @@ export function createQtModule(state, onOpenPassage) {
     while ((match = tokenRegex.exec(maskedText)) !== null) {
       html += escapeHtml(maskedText.slice(lastIndex, match.index));
       const compactLen = match[1].replace(/\s+/g, "").length;
-      const widthPx = Math.min(150, Math.max(64, compactLen * 14 + 24));
+      const answerHint = Array.isArray(answers) && answers[blankIdx] ? String(answers[blankIdx]).trim() : "";
+      const basisLen = Math.max(compactLen, answerHint.length);
+      const widthPx = Math.min(260, Math.max(68, basisLen * 15 + 26));
       const val = typeof savedBlanks[blankIdx] === "string" ? savedBlanks[blankIdx] : "";
-      const dynamicWidth = Math.max(widthPx, Math.min(260, val.length * 14 + 28));
-      html += `<input type="text" class="blank-inline-input" data-blank-index="${blankIdx}" data-base-width="${widthPx}" value="${escapeHtml(val)}" placeholder="빈칸 ${blankIdx + 1}" aria-label="빈칸 ${blankIdx + 1}" style="width: ${dynamicWidth}px;" />`;
+      const dynamicWidth = Math.max(widthPx, Math.min(280, val.length * 15 + 28));
+      const placeholderText = showBlankHints && answerHint ? answerHint : `빈칸 ${blankIdx + 1}`;
+      html += `<input type="text" class="blank-inline-input" data-blank-index="${blankIdx}" data-base-width="${widthPx}" data-answer-hint="${escapeHtml(answerHint)}" value="${escapeHtml(val)}" placeholder="${escapeHtml(placeholderText)}" aria-label="빈칸 ${blankIdx + 1}" style="width: ${dynamicWidth}px;" />`;
       blankIdx += 1;
       lastIndex = tokenRegex.lastIndex;
     }
@@ -283,6 +287,7 @@ export function createQtModule(state, onOpenPassage) {
 
   function renderWeekdayCards(entry, record) {
     const blankText = entry.fill_in_blank && entry.fill_in_blank.masked_text ? entry.fill_in_blank.masked_text : "";
+    const blankAnswers = entry.fill_in_blank && Array.isArray(entry.fill_in_blank.answers) ? entry.fill_in_blank.answers : [];
     const churchTag = entry.church_prayer_tag ? `<span class="qt-prayer-tag">${escapeHtml(entry.church_prayer_tag)}</span>` : "";
     const copyPct = calcCopyProgress(record.copyText, entry.key_verse);
 
@@ -332,9 +337,15 @@ export function createQtModule(state, onOpenPassage) {
       <article class="paper-card">
         <div class="card-header-row">
           <p class="card-eyebrow">빈칸 채우기</p>
-          <span class="save-status" data-save-status="blank"></span>
+          <div class="blank-header-actions">
+            <span class="save-status" data-save-status="blank"></span>
+            ${blankAnswers.length ? `
+            <button type="button" id="toggleBlankHintBtn" class="blank-hint-toggle-btn${showBlankHints ? " is-on" : ""}" aria-pressed="${showBlankHints}">
+              ${showBlankHints ? "힌트 숨기기" : "힌트 보기"}
+            </button>` : ""}
+          </div>
         </div>
-        <div class="qt-blank-box">${renderBlankInteractiveHtml(blankText, record.blanks)}</div>
+        <div class="qt-blank-box">${renderBlankInteractiveHtml(blankText, record.blanks, blankAnswers)}</div>
       </article>` : ""}
 
       <article class="paper-card">
@@ -424,14 +435,29 @@ export function createQtModule(state, onOpenPassage) {
     blankInputs.forEach((input) => {
       input.addEventListener("input", () => {
         const idx = Number(input.dataset.blankIndex);
-        const baseW = Number(input.dataset.baseWidth) || 64;
-        const dynamicW = Math.max(baseW, Math.min(260, input.value.length * 14 + 28));
+        const baseW = Number(input.dataset.baseWidth) || 68;
+        const dynamicW = Math.max(baseW, Math.min(280, input.value.length * 15 + 28));
         input.style.width = `${dynamicW}px`;
         const currentBlanks = [...getRecord(state.qtRecords, dateStr).blanks];
         currentBlanks[idx] = input.value;
         saveAndSyncQt(dateStr, { blanks: currentBlanks }, "blank");
       });
     });
+
+    const toggleBlankHintBtn = document.getElementById("toggleBlankHintBtn");
+    if (toggleBlankHintBtn) {
+      toggleBlankHintBtn.addEventListener("click", () => {
+        showBlankHints = !showBlankHints;
+        toggleBlankHintBtn.classList.toggle("is-on", showBlankHints);
+        toggleBlankHintBtn.setAttribute("aria-pressed", String(showBlankHints));
+        toggleBlankHintBtn.textContent = showBlankHints ? "힌트 숨기기" : "힌트 보기";
+        blankInputs.forEach((input) => {
+          const idx = Number(input.dataset.blankIndex);
+          const hint = input.dataset.answerHint || "";
+          input.placeholder = showBlankHints && hint ? hint : `빈칸 ${idx + 1}`;
+        });
+      });
+    }
 
     const noteInput = document.getElementById("qtNoteInput");
     if (noteInput) {
@@ -496,7 +522,7 @@ export function createQtModule(state, onOpenPassage) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json");
+      const res = await fetch("data/qt_data.json?v=19");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];
