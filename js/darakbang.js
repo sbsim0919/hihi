@@ -13,7 +13,7 @@ import {
   togglePostPrayReaction,
   addPostComment,
   deletePostComment
-} from "./supabaseSync.js";
+} from "./supabaseSync.js?v=22";
 
 export function createDarakbangModule(state, callbacks = {}) {
   const rootEl = document.getElementById("darakbangRoot");

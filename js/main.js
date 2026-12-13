@@ -11,8 +11,8 @@ import { createQtModule } from "./qt.js";
 import { createNotesModule } from "./notes.js";
 import { createBibleModule } from "./bible.js";
 import { createAuthModule } from "./auth.js";
-import { createDarakbangModule } from "./darakbang.js";
-import { fetchUserAllData } from "./supabaseSync.js";
+import { createDarakbangModule } from "./darakbang.js?v=22";
+import { fetchUserAllData } from "./supabaseSync.js?v=22";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];

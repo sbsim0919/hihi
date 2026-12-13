@@ -5,7 +5,7 @@ import {
   getUserDisplayName,
   upsertDarakbangQtPost,
   deleteDarakbangQtPost
-} from "./supabaseSync.js";
+} from "./supabaseSync.js?v=22";
 
 export function createQtModule(state, onOpenPassage) {
   const prevDateBtn = document.getElementById("prevDateBtn");

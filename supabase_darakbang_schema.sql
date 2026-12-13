@@ -326,3 +326,16 @@ CREATE POLICY "post_comments_delete_own"
   ON public.post_comments FOR DELETE
   TO authenticated
   USING (auth.uid() = user_id AND public.is_darakbang_member(darakbang_id));
+
+-- 10. authenticated 역할에 테이블 접근 권한 부여 (실제 행 접근은 위 RLS 정책으로 통제됨)
+GRANT USAGE ON SCHEMA public TO authenticated;
+GRANT SELECT, INSERT, UPDATE, DELETE ON TABLE
+  public.qt_records,
+  public.bible_reading_logs,
+  public.custom_reading_plans,
+  public.darakbangs,
+  public.darakbang_members,
+  public.darakbang_posts,
+  public.post_reactions,
+  public.post_comments
+TO authenticated;
