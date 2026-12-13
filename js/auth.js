@@ -190,10 +190,7 @@ export function createAuthModule(state, callbacks) {
     } else {
       state.currentUser = null;
       updateAccountBar();
-      const guestChosen = readStorage(STORAGE_KEYS.guestMode, "0") === "1";
-      if (!guestChosen) {
-        openAuthOverlay("login");
-      }
+      openAuthOverlay("signup");
     }
 
     sb.auth.onAuthStateChange(async (event, session) => {
