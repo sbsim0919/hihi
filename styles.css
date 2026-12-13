@@ -2255,10 +2255,27 @@ html[data-theme="dark"] .account-action-btn.is-login {
 
 .auth-subtitle {
   margin: 0;
-  font-size: 0.86rem;
-  line-height: 1.5;
+  font-size: 0.88rem;
+  line-height: 1.55;
   color: var(--text-secondary);
   word-break: keep-all;
+}
+
+.auth-verse {
+  margin-top: 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background-color: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.auth-verse-ref {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: var(--accent);
 }
 
 .auth-mode-tabs {
@@ -2393,4 +2410,122 @@ html[data-theme="dark"] .auth-submit-btn {
 
 html[data-theme="dark"] .delete-qt-record-btn {
   color: #F28B82;
+}
+
+/* ==========================================================================
+   각 탭 최상단 메인 대시보드 카드 시각적 구분 (은은한 틴트 배경 + 4px 상단 포인트 띠)
+   ========================================================================== */
+.qt-top-hub-card {
+  background: linear-gradient(180deg, #FBF4E4 0%, #F5EBD4 100%);
+  border: 1.5px solid #DEC9A4;
+  border-top: 4px solid var(--accent);
+  box-shadow: 0 4px 14px rgba(122, 84, 46, 0.08);
+}
+
+.qt-top-hub-card .weekly-streak-strip {
+  background-color: rgba(255, 255, 255, 0.78);
+  border-color: rgba(222, 201, 164, 0.7);
+}
+
+.qt-top-hub-card .date-picker-label {
+  background-color: rgba(255, 255, 255, 0.85);
+}
+
+.qt-top-hub-card .date-arrow-btn,
+.qt-top-hub-card .date-today-btn {
+  background-color: rgba(255, 255, 255, 0.82);
+}
+
+html[data-theme="dark"] .qt-top-hub-card {
+  background: linear-gradient(180deg, #2D261C 0%, #241F17 100%);
+  border-color: #4A3D2A;
+  border-top-color: #D4A974;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .qt-top-hub-card .weekly-streak-strip,
+html[data-theme="dark"] .qt-top-hub-card .date-picker-label,
+html[data-theme="dark"] .qt-top-hub-card .date-arrow-btn,
+html[data-theme="dark"] .qt-top-hub-card .date-today-btn {
+  background-color: rgba(25, 23, 20, 0.55);
+}
+
+.paper-card.bible-progress-card {
+  background: linear-gradient(180deg, #EFF7F2 0%, #E4F2EA 100%);
+  border: 1.5px solid #BCD8C7;
+  border-top: 4px solid #2D8659;
+  box-shadow: 0 4px 14px rgba(45, 134, 89, 0.08);
+}
+
+.paper-card.bible-progress-card .card-eyebrow::before {
+  background-color: #2D8659;
+}
+
+.paper-card.bible-progress-card .bible-select {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: #C3DACC;
+}
+
+.paper-card.bible-progress-card .bible-mode-switch {
+  background-color: rgba(45, 134, 89, 0.1);
+}
+
+html[data-theme="dark"] .paper-card.bible-progress-card {
+  background: linear-gradient(180deg, #1E2B23 0%, #18231C 100%);
+  border-color: #314B3C;
+  border-top-color: #52B788;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .paper-card.bible-progress-card .card-eyebrow::before {
+  background-color: #52B788;
+}
+
+html[data-theme="dark"] .paper-card.bible-progress-card .bible-select {
+  background-color: rgba(25, 23, 20, 0.55);
+  border-color: #355242;
+}
+
+html[data-theme="dark"] .paper-card.bible-progress-card .bible-mode-switch {
+  background-color: rgba(0, 0, 0, 0.28);
+}
+
+.paper-card.notes-summary-card {
+  background: linear-gradient(180deg, #F3F6FB 0%, #E9EFF8 100%);
+  border: 1.5px solid #C8D6E8;
+  border-top: 4px solid #4A6B8A;
+  box-shadow: 0 4px 14px rgba(74, 107, 138, 0.08);
+}
+
+.paper-card.notes-summary-card .card-eyebrow::before {
+  background-color: #4A6B8A;
+}
+
+.paper-card.notes-summary-card .summary-stat-box {
+  background-color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(200, 214, 232, 0.85);
+}
+
+.paper-card.notes-summary-card .bible-mode-switch {
+  background-color: rgba(74, 107, 138, 0.1);
+}
+
+html[data-theme="dark"] .paper-card.notes-summary-card {
+  background: linear-gradient(180deg, #1F2631 0%, #191F29 100%);
+  border-color: #354357;
+  border-top-color: #7CA5CC;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .paper-card.notes-summary-card .card-eyebrow::before {
+  background-color: #7CA5CC;
+}
+
+html[data-theme="dark"] .paper-card.notes-summary-card .summary-stat-box {
+  background-color: rgba(25, 23, 20, 0.5);
+  border-color: #354357;
+}
+
+html[data-theme="dark"] .paper-card.notes-summary-card .bible-mode-switch {
+  background-color: rgba(0, 0, 0, 0.28);
 }
