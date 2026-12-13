@@ -1,4 +1,4 @@
-const CACHE_NAME = "werye-qt-v16";
+const CACHE_NAME = "werye-qt-v17";
 const CORE_ASSETS = [
   "./",
   "./index.html",

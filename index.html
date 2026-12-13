@@ -10,7 +10,7 @@
   <title>한구절 묵상 &amp; 365 성경통독</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=16" />
+  <link rel="stylesheet" href="styles.css?v=17" />
 </head>
 <body>
   <div class="app-shell">
@@ -50,29 +50,6 @@
         </div>
       </div>
 
-      <div id="accountStatusBar" class="account-status-bar">
-        <span id="accountBarText" class="account-bar-text">둘러보기 모드 · 로그인하면 기기 간 자동 저장</span>
-        <button type="button" id="accountActionBtn" class="account-action-btn is-login">로그인</button>
-      </div>
-
-      <div id="installGuideBanner" class="install-banner" role="region" aria-label="앱 설치 안내" hidden>
-        <div class="install-banner-main">
-          <span class="install-badge" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
-              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
-            </svg>
-            안내
-          </span>
-          <span class="install-banner-text"><strong>홈 화면에 추가</strong>하면 매일 앱처럼 열 수 있어요</span>
-        </div>
-        <div class="install-banner-actions">
-          <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>바로 추가</button>
-          <button type="button" id="installDismissOnceBtn" class="install-action-btn">닫기</button>
-          <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted">앞으로 보지 않기</button>
-        </div>
-      </div>
-
       <nav class="top-nav" role="tablist" aria-label="주요 메뉴">
         <div class="top-nav-track">
           <button type="button" id="tab-qt" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-qt" data-tab="qt">
@@ -103,6 +80,32 @@
         </div>
       </nav>
     </header>
+
+    <!-- 스크롤 시 자연스럽게 올라가는 상단 보조 바 (계정 상태 + 앱 설치 안내) -->
+    <div class="top-utility-strip">
+      <div id="accountStatusBar" class="account-status-bar">
+        <span id="accountBarText" class="account-bar-text">둘러보기 모드 · 로그인하면 기기 간 자동 저장</span>
+        <button type="button" id="accountActionBtn" class="account-action-btn is-login">로그인</button>
+      </div>
+
+      <div id="installGuideBanner" class="install-banner" role="region" aria-label="앱 설치 안내" hidden>
+        <div class="install-banner-main">
+          <span class="install-badge" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+              <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+            </svg>
+            안내
+          </span>
+          <span class="install-banner-text"><strong>홈 화면에 추가</strong>하면 매일 앱처럼 열 수 있어요</span>
+        </div>
+        <div class="install-banner-actions">
+          <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>바로 추가</button>
+          <button type="button" id="installDismissOnceBtn" class="install-action-btn">닫기</button>
+          <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted">앞으로 보지 않기</button>
+        </div>
+      </div>
+    </div>
 
     <!-- 메인 본문 영역 -->
     <main class="main-content" id="mainContent">
@@ -402,6 +405,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=16"></script>
+  <script type="module" src="js/main.js?v=17"></script>
 </body>
 </html>

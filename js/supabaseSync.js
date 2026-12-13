@@ -21,6 +21,7 @@ export async function getSupabase() {
       });
       return supabaseClient;
     } catch {
+      initPromise = null;
       return null;
     }
   })();
@@ -37,7 +38,8 @@ export function getUserDisplayName(user) {
 }
 
 export function translateAuthError(error) {
-  const msg = String((error && error.message) || "").toLowerCase();
+  const raw = String((error && error.message) || "").trim();
+  const msg = raw.toLowerCase();
   if (msg.includes("invalid login credentials")) {
     return "이메일 또는 비밀번호가 올바르지 않습니다.";
   }
@@ -45,13 +47,26 @@ export function translateAuthError(error) {
     return "이미 가입된 이메일입니다. 로그인해 주세요.";
   }
   if (msg.includes("email not confirmed")) {
-    return "이메일 인증이 필요합니다. 받은 편지함을 확인하거나 관리자 설정을 확인해 주세요.";
+    return "이메일 인증이 필요합니다. 받은 편지함을 확인하거나 관리자에게 문의해 주세요.";
   }
   if (msg.includes("password should be at least")) {
     return "비밀번호는 6자 이상으로 입력해 주세요.";
   }
   if (msg.includes("invalid email") || msg.includes("unable to validate email")) {
     return "올바른 이메일 주소 형식으로 입력해 주세요.";
+  }
+  if (
+    msg.includes("for security purposes") ||
+    msg.includes("rate limit") ||
+    msg.includes("over_email_send_rate_limit")
+  ) {
+    return "보안을 위해 잠시 후(약 1분 뒤) 다시 시도해 주세요.";
+  }
+  if (msg.includes("signup is disabled")) {
+    return "현재 회원가입이 일시 중지되어 있습니다. 관리자에게 문의해 주세요.";
+  }
+  if (msg.includes("failed to fetch") || msg.includes("network") || raw.includes("인터넷 연결")) {
+    return "서버에 연결할 수 없습니다. 인터넷 연결을 확인한 뒤 다시 시도해 주세요.";
   }
   return "요청 처리 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
 }

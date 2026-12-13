@@ -27,13 +27,15 @@ export function createAuthModule(state, callbacks) {
 
   let authMode = "login"; // "login" | "signup"
 
-  function setAuthError(msg) {
+  function setAuthError(msg, isInfo = false) {
     if (!authErrorBox) return;
     if (msg) {
       authErrorBox.textContent = msg;
+      authErrorBox.classList.toggle("is-info", Boolean(isInfo));
       authErrorBox.hidden = false;
     } else {
       authErrorBox.textContent = "";
+      authErrorBox.classList.remove("is-info");
       authErrorBox.hidden = true;
     }
   }
@@ -140,19 +142,21 @@ export function createAuthModule(state, callbacks) {
           if (data && data.session && data.user) {
             state.currentUser = data.user;
             writeStorage(STORAGE_KEYS.guestMode, "0");
+            if (authPasswordInput) authPasswordInput.value = "";
             closeAuthOverlay();
             updateAccountBar();
             showToast(`${name}님, 환영합니다!`);
             if (callbacks.onSignedIn) await callbacks.onSignedIn(data.user);
           } else {
-            setAuthError("가입이 완료되었습니다! 이메일 인증 링크를 누른 뒤 로그인해 주세요.");
             setAuthMode("login");
+            setAuthError("가입이 완료되었습니다! 이메일 인증 링크를 누른 뒤 로그인해 주세요.", true);
           }
         } else {
           const data = await signInWithEmail({ email, password });
           if (data && data.user) {
             state.currentUser = data.user;
             writeStorage(STORAGE_KEYS.guestMode, "0");
+            if (authPasswordInput) authPasswordInput.value = "";
             closeAuthOverlay();
             updateAccountBar();
             showToast(`${getUserDisplayName(data.user)}님, 반갑습니다!`);

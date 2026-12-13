@@ -2154,13 +2154,18 @@ html[data-theme="dark"] .install-action-btn.is-primary {
 /* ==========================================================================
    상단 계정 상태 바 & 로그인/회원가입 화면 & 내 묵상 보관함
    ========================================================================== */
+.top-utility-strip {
+  width: 100%;
+  background-color: var(--bg-app);
+}
+
 .account-status-bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 6px 12px;
-  border-top: 1px solid var(--border);
+  padding: 7px 14px;
+  border-bottom: 1px solid var(--border);
   background-color: var(--bg-surface-soft);
 }
 
@@ -2302,6 +2307,15 @@ html[data-theme="dark"] .auth-tab-btn.is-active {
 
 html[data-theme="dark"] .auth-error-box {
   color: #F28B82;
+}
+
+.auth-error-box.is-info {
+  background-color: rgba(45, 134, 89, 0.14);
+  color: #1F6B46;
+}
+
+html[data-theme="dark"] .auth-error-box.is-info {
+  color: #7ED6A6;
 }
 
 .auth-submit-btn {
