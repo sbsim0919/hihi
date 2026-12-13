@@ -11,6 +11,7 @@ import { createQtModule } from "./qt.js";
 import { createNotesModule } from "./notes.js";
 import { createBibleModule } from "./bible.js";
 import { createAuthModule } from "./auth.js";
+import { createDarakbangModule } from "./darakbang.js";
 import { fetchUserAllData } from "./supabaseSync.js";
 
 const VALID_THEMES = ["light", "dark"];
@@ -22,7 +23,7 @@ const FONT_SIZE_LABELS = {
   lg: "크게",
   xl: "아주크게"
 };
-const VALID_TABS = ["qt", "bible", "notes"];
+const VALID_TABS = ["qt", "bible", "notes", "darakbang"];
 
 const htmlEl = document.documentElement;
 const themeColorMeta = document.querySelector('meta[name="theme-color"]');
@@ -36,6 +37,8 @@ const tabPanels = document.querySelectorAll(".tab-panel");
 
 const state = {
   currentUser: null,
+  darakbang: null,
+  sharedQtDates: new Set(),
   qtEntries: [],
   currentDateIndex: 0,
   qtRecords: loadAllRecords(),
@@ -124,6 +127,12 @@ function applyTab(tabName) {
     notesModule.renderNotesTab();
   } else if (safeTab === "bible") {
     bibleModule.ensureBibleLoaded();
+  } else if (safeTab === "darakbang") {
+    if (state.currentUser && state.darakbang && state.darakbang.room) {
+      darakbangModule.refreshFeed();
+    } else {
+      darakbangModule.render();
+    }
   }
 }
 
@@ -242,6 +251,15 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+const darakbangModule = createDarakbangModule(state, {
+  onRequestLogin() {
+    authModule.openAuthOverlay("login");
+  },
+  onDarakbangChanged() {
+    qtModule.renderCurrentQt();
+  }
+});
+
 const authModule = createAuthModule(state, {
   async onSignedIn(user) {
     const cloudData = await fetchUserAllData(user.id);
@@ -254,15 +272,19 @@ const authModule = createAuthModule(state, {
       bibleModule.populateBibleSelectors();
       bibleModule.renderBibleTab();
     }
+    await darakbangModule.loadUserDarakbang();
   },
   onSignedOut() {
     state.qtRecords = loadAllRecords();
     state.bibleDoneSet = loadBibleDoneSet();
     state.customPlans = loadCustomPlans();
+    state.darakbang = null;
+    state.sharedQtDates = new Set();
     qtModule.renderCurrentQt();
     notesModule.renderNotesTab();
     bibleModule.populateBibleSelectors();
     bibleModule.renderBibleTab();
+    darakbangModule.render();
   }
 });
 

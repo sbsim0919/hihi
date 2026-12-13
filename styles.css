@@ -1844,7 +1844,7 @@ html[data-theme="dark"] .plan-day-preset-btn.is-active {
 
 .top-nav-track {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 4px;
   padding: 4px;
   background-color: var(--bg-surface-soft);
@@ -1858,13 +1858,14 @@ html[data-theme="dark"] .plan-day-preset-btn.is-active {
   background: transparent;
   color: var(--text-secondary);
   font-family: inherit;
-  height: 38px;
+  height: 46px;
   border-radius: 10px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 5px;
-  padding: 0 6px;
+  gap: 3px;
+  padding: 4px 2px;
   cursor: pointer;
   transition: background-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
 }
@@ -1874,9 +1875,9 @@ html[data-theme="dark"] .plan-day-preset-btn.is-active {
 }
 
 .nav-tab span {
-  font-size: 0.83rem;
+  font-size: 0.74rem;
   font-weight: 700;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.03em;
   white-space: nowrap;
 }
 
@@ -2572,4 +2573,593 @@ html[data-theme="dark"] .paper-card.notes-summary-card .bible-mode-switch {
 
 html[data-theme="dark"] .blank-inline-input::placeholder {
   color: rgba(215, 205, 192, 0.42);
+}
+
+/* ==========================================================================
+   다락방 (소그룹 묵상·기도 나눔) & 개인 묵상 동시 공유 토글
+   ========================================================================== */
+.darakbang-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.paper-card.darakbang-hero-card {
+  background: linear-gradient(180deg, #FAF2F6 0%, #F4E9F0 100%);
+  border: 1.5px solid #DEC4D4;
+  border-top: 4px solid #8B4F7D;
+  box-shadow: 0 4px 14px rgba(139, 79, 125, 0.08);
+}
+
+.paper-card.darakbang-hero-card .card-eyebrow::before {
+  background-color: #8B4F7D;
+}
+
+.paper-card.darakbang-hero-card .bible-mode-switch {
+  background-color: rgba(139, 79, 125, 0.11);
+}
+
+html[data-theme="dark"] .paper-card.darakbang-hero-card {
+  background: linear-gradient(180deg, #2C212A 0%, #231B22 100%);
+  border-color: #4D3648;
+  border-top-color: #C78BB8;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+}
+
+html[data-theme="dark"] .paper-card.darakbang-hero-card .card-eyebrow::before {
+  background-color: #C78BB8;
+}
+
+html[data-theme="dark"] .paper-card.darakbang-hero-card .bible-mode-switch {
+  background-color: rgba(0, 0, 0, 0.28);
+}
+
+.darakbang-onboard-actions {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.darakbang-entry-card {
+  width: 100%;
+  text-align: left;
+  appearance: none;
+  border: 1.5px solid var(--border);
+  background-color: rgba(255, 255, 255, 0.92);
+  border-radius: 14px;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.12s ease, border-color 0.15s ease;
+}
+
+.darakbang-entry-card:active {
+  transform: scale(0.985);
+}
+
+.darakbang-entry-card.is-leader {
+  border-color: #C99DBD;
+}
+
+.darakbang-entry-card.is-member {
+  border-color: #B4D3C1;
+}
+
+html[data-theme="dark"] .darakbang-entry-card {
+  background-color: rgba(25, 23, 20, 0.65);
+}
+
+.darakbang-entry-badge {
+  display: inline-block;
+  align-self: flex-start;
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background-color: rgba(139, 79, 125, 0.14);
+  color: #7A3F6C;
+}
+
+.darakbang-entry-card.is-member .darakbang-entry-badge {
+  background-color: rgba(45, 134, 89, 0.14);
+  color: #1F6B46;
+}
+
+html[data-theme="dark"] .darakbang-entry-badge {
+  color: #E2A9D4;
+}
+
+html[data-theme="dark"] .darakbang-entry-card.is-member .darakbang-entry-badge {
+  color: #7ED6A6;
+}
+
+.darakbang-entry-title {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.darakbang-entry-desc {
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.darakbang-room-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.darakbang-room-badges {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.darakbang-role-pill {
+  font-size: 0.74rem;
+  font-weight: 800;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background-color: #8B4F7D;
+  color: #FFFFFF;
+}
+
+.darakbang-role-pill.is-member {
+  background-color: #2D8659;
+}
+
+.darakbang-member-count {
+  margin: 5px 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.darakbang-leave-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: rgba(255, 255, 255, 0.82);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 700;
+  min-height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .darakbang-leave-btn {
+  background-color: rgba(25, 23, 20, 0.5);
+}
+
+.darakbang-invite-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.85);
+  border: 1px dashed #C7A4BC;
+}
+
+html[data-theme="dark"] .darakbang-invite-row {
+  background-color: rgba(25, 23, 20, 0.55);
+  border-color: #6B4A62;
+}
+
+.darakbang-invite-label {
+  font-size: 0.86rem;
+  color: var(--text-secondary);
+}
+
+.darakbang-invite-label strong {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  color: #7A3F6C;
+  margin-left: 4px;
+}
+
+html[data-theme="dark"] .darakbang-invite-label strong {
+  color: #E2A9D4;
+}
+
+.darakbang-copy-code-btn {
+  appearance: none;
+  border: none;
+  background-color: #8B4F7D;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 700;
+  min-height: 34px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.darakbang-notice-box {
+  padding: 11px 13px;
+  margin-bottom: 14px;
+  border-radius: 12px;
+  background-color: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(222, 196, 212, 0.85);
+}
+
+html[data-theme="dark"] .darakbang-notice-box {
+  background-color: rgba(25, 23, 20, 0.52);
+  border-color: #4D3648;
+}
+
+.darakbang-notice-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.darakbang-notice-tag {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #7A3F6C;
+}
+
+html[data-theme="dark"] .darakbang-notice-tag {
+  color: #E2A9D4;
+}
+
+.darakbang-notice-edit-btn,
+.darakbang-notice-cancel-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-height: 28px;
+  padding: 0 9px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.darakbang-notice-text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.darakbang-notice-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.darakbang-new-prayer-btn {
+  width: 100%;
+  appearance: none;
+  border: none;
+  background-color: #8B4F7D;
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 800;
+  min-height: 48px;
+  border-radius: 14px;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(139, 79, 125, 0.22);
+}
+
+.darakbang-feed-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.darakbang-empty-card {
+  text-align: center;
+  padding: 28px 18px;
+}
+
+.darakbang-empty-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.darakbang-empty-desc {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.darakbang-post-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.darakbang-author-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.darakbang-author-avatar {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background-color: var(--accent-soft);
+  color: var(--accent);
+  font-size: 0.92rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.darakbang-author-name {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.darakbang-post-time {
+  display: block;
+  font-size: 0.76rem;
+  color: var(--text-muted);
+}
+
+.darakbang-post-del-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: #B85C4F;
+  font-family: inherit;
+  font-size: 0.75rem;
+  font-weight: 700;
+  min-height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.darakbang-verse-quote {
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background-color: var(--bg-surface-soft);
+}
+
+.darakbang-verse-ref {
+  display: inline-block;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--accent);
+  margin-bottom: 4px;
+}
+
+.darakbang-verse-text {
+  margin: 0;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  color: var(--text-secondary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.darakbang-post-body {
+  margin: 0 0 14px;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-primary);
+  white-space: pre-line;
+  word-break: keep-all;
+}
+
+.darakbang-post-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.darakbang-pray-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface-soft);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.darakbang-pray-btn.is-active {
+  background-color: rgba(45, 134, 89, 0.14);
+  border-color: #2D8659;
+  color: #1F6B46;
+}
+
+html[data-theme="dark"] .darakbang-pray-btn.is-active {
+  background-color: rgba(82, 183, 136, 0.2);
+  border-color: #52B788;
+  color: #7ED6A6;
+}
+
+.darakbang-comment-toggle-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.darakbang-comments-wrap {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--border);
+}
+
+.darakbang-comments-wrap[hidden] {
+  display: none;
+}
+
+.darakbang-comment-list {
+  list-style: none;
+  margin: 0 0 10px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.darakbang-comment-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background-color: var(--bg-surface-soft);
+  font-size: 0.86rem;
+  line-height: 1.45;
+}
+
+.darakbang-comment-author {
+  color: var(--text-primary);
+  margin-right: 6px;
+}
+
+.darakbang-comment-text {
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.darakbang-comment-del-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 4px;
+}
+
+.darakbang-comment-form {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.darakbang-comment-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.86rem;
+}
+
+.darakbang-comment-submit-btn {
+  appearance: none;
+  border: none;
+  background-color: var(--accent);
+  color: #FFFFFF;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 10px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+html[data-theme="dark"] .darakbang-comment-submit-btn {
+  color: #191714;
+}
+
+.darakbang-code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  font-weight: 800;
+  text-align: center;
+}
+
+.qt-share-darakbang-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 12px;
+  padding: 11px 13px;
+  border-radius: 12px;
+  background-color: rgba(139, 79, 125, 0.08);
+  border: 1px solid rgba(139, 79, 125, 0.25);
+  cursor: pointer;
+  user-select: none;
+}
+
+html[data-theme="dark"] .qt-share-darakbang-row {
+  background-color: rgba(199, 139, 184, 0.12);
+  border-color: rgba(199, 139, 184, 0.32);
+}
+
+.qt-share-checkbox {
+  width: 20px;
+  height: 20px;
+  accent-color: #8B4F7D;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.qt-share-label {
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  word-break: keep-all;
 }

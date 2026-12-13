@@ -1,6 +1,11 @@
 import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js";
 import { getRecord, updateRecord } from "./storage.js";
-import { scheduleQtUpsert } from "./supabaseSync.js";
+import {
+  scheduleQtUpsert,
+  getUserDisplayName,
+  upsertDarakbangQtPost,
+  deleteDarakbangQtPost
+} from "./supabaseSync.js";
 
 export function createQtModule(state, onOpenPassage) {
   const prevDateBtn = document.getElementById("prevDateBtn");
@@ -15,7 +20,20 @@ export function createQtModule(state, onOpenPassage) {
 
   const WEEK_LABELS = ["월", "화", "수", "목", "금", "토", "일"];
   const saveStatusTimers = {};
+  let darakbangShareTimer = null;
   let showBlankHints = true;
+
+  function renderDarakbangShareToggleHtml(dateStr) {
+    if (!state.currentUser || !state.darakbang || !state.darakbang.room) return "";
+    const roomName = state.darakbang.room.name || "내 다락방";
+    const isShared = state.sharedQtDates instanceof Set && state.sharedQtDates.has(dateStr);
+    return `
+      <label class="qt-share-darakbang-row" for="qtShareDarakbangChk">
+        <input type="checkbox" id="qtShareDarakbangChk" class="qt-share-checkbox"${isShared ? " checked" : ""} />
+        <span class="qt-share-label"><strong>${escapeHtml(roomName)}</strong>에도 함께 나누기</span>
+      </label>
+    `;
+  }
 
   function renderWeeklyStrip(currentEntry) {
     if (!qtWeeklyDays || !currentEntry) return;
@@ -228,6 +246,7 @@ export function createQtModule(state, onOpenPassage) {
           <span class="save-status" data-save-status="note"></span>
         </div>
         <textarea id="qtNoteInput" class="qt-textarea" placeholder="가족과 나눈 은혜나 기도제목을 자유롭게 적어보세요.">${escapeHtml(record.noteText)}</textarea>
+        ${renderDarakbangShareToggleHtml(entry.date)}
       </article>
 
       ${renderCompleteButtonHtml(record, "오늘의 가정예배")}
@@ -279,6 +298,7 @@ export function createQtModule(state, onOpenPassage) {
           <span class="save-status" data-save-status="sermon"></span>
         </div>
         <textarea id="qtSermonNoteInput" class="qt-textarea" placeholder="주일 예배 설교 말씀 중 기억에 남는 내용과 결단을 적어보세요.">${escapeHtml(record.sermonNoteText)}</textarea>
+        ${renderDarakbangShareToggleHtml(entry.date)}
       </article>
 
       ${renderCompleteButtonHtml(record, "오늘의 묵상")}
@@ -360,6 +380,7 @@ export function createQtModule(state, onOpenPassage) {
         </div>
         ${entry.meditation_note_prompt ? `<p class="qt-card-body-pre">${escapeHtml(entry.meditation_note_prompt)}</p>` : ""}
         <textarea id="qtNoteInput" class="qt-textarea" placeholder="오늘 나에게 주신 말씀과 기도제목을 자유롭게 적어보세요.">${escapeHtml(record.noteText)}</textarea>
+        ${renderDarakbangShareToggleHtml(entry.date)}
       </article>
 
       ${entry.heart_prayer ? `
@@ -459,12 +480,52 @@ export function createQtModule(state, onOpenPassage) {
       });
     }
 
+    function getShareableNoteText() {
+      const rec = getRecord(state.qtRecords, dateStr);
+      if (entry.is_sunday && entry.sunday_type === "sermon_note") {
+        return (rec.sermonNoteText || "").trim();
+      }
+      return (rec.noteText || "").trim();
+    }
+
+    function scheduleDarakbangShareSync(immediate = false) {
+      const shareChk = document.getElementById("qtShareDarakbangChk");
+      if (!shareChk || !shareChk.checked) return;
+      if (!state.currentUser || !state.darakbang || !state.darakbang.room) return;
+      const content = getShareableNoteText();
+      if (!content) return;
+
+      const run = async () => {
+        const ok = await upsertDarakbangQtPost({
+          darakbangId: state.darakbang.room.id,
+          userId: state.currentUser.id,
+          authorName: getUserDisplayName(state.currentUser),
+          qtDate: dateStr,
+          verseRef: entry.key_verse_ref || entry.passage_ref || "",
+          verseText: entry.key_verse || "",
+          content
+        });
+        if (ok) {
+          if (!(state.sharedQtDates instanceof Set)) state.sharedQtDates = new Set();
+          state.sharedQtDates.add(dateStr);
+        }
+      };
+
+      if (darakbangShareTimer) clearTimeout(darakbangShareTimer);
+      if (immediate) {
+        run();
+      } else {
+        darakbangShareTimer = setTimeout(run, 750);
+      }
+    }
+
     const noteInput = document.getElementById("qtNoteInput");
     if (noteInput) {
       autoResizeTextarea(noteInput);
       noteInput.addEventListener("input", () => {
         autoResizeTextarea(noteInput);
         saveAndSyncQt(dateStr, { noteText: noteInput.value }, "note");
+        scheduleDarakbangShareSync(false);
       });
     }
 
@@ -474,6 +535,45 @@ export function createQtModule(state, onOpenPassage) {
       sermonNoteInput.addEventListener("input", () => {
         autoResizeTextarea(sermonNoteInput);
         saveAndSyncQt(dateStr, { sermonNoteText: sermonNoteInput.value }, "sermon");
+        scheduleDarakbangShareSync(false);
+      });
+    }
+
+    const shareDarakbangChk = document.getElementById("qtShareDarakbangChk");
+    if (shareDarakbangChk && state.currentUser && state.darakbang && state.darakbang.room) {
+      shareDarakbangChk.addEventListener("change", async () => {
+        if (shareDarakbangChk.checked) {
+          const content = getShareableNoteText();
+          if (!content) {
+            showToast("묵상 내용을 적으시면 우리 다락방에 자동으로 함께 나눠집니다!");
+            return;
+          }
+          const ok = await upsertDarakbangQtPost({
+            darakbangId: state.darakbang.room.id,
+            userId: state.currentUser.id,
+            authorName: getUserDisplayName(state.currentUser),
+            qtDate: dateStr,
+            verseRef: entry.key_verse_ref || entry.passage_ref || "",
+            verseText: entry.key_verse || "",
+            content
+          });
+          if (ok) {
+            if (!(state.sharedQtDates instanceof Set)) state.sharedQtDates = new Set();
+            state.sharedQtDates.add(dateStr);
+            showToast(`'${state.darakbang.room.name}' 다락방에 묵상이 공유되었습니다!`);
+          } else {
+            shareDarakbangChk.checked = false;
+            showToast("다락방 공유 중 오류가 발생했습니다.");
+          }
+        } else {
+          await deleteDarakbangQtPost({
+            darakbangId: state.darakbang.room.id,
+            userId: state.currentUser.id,
+            qtDate: dateStr
+          });
+          if (state.sharedQtDates instanceof Set) state.sharedQtDates.delete(dateStr);
+          showToast("다락방 공유를 해제했습니다.");
+        }
       });
     }
 

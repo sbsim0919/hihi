@@ -258,3 +258,291 @@ export async function deleteCustomPlanInDb(userId, planId) {
     sb.from("bible_reading_logs").delete().eq("user_id", userId).eq("plan_id", planId)
   ]);
 }
+
+/* ==========================================================================
+   다락방 (소그룹 묵상·기도 나눔) Supabase API
+   ========================================================================== */
+
+export async function fetchMyDarakbang(userId) {
+  if (!userId) return null;
+  const sb = await getSupabase();
+  if (!sb) return null;
+
+  const { data: memberships, error: memErr } = await sb
+    .from("darakbang_members")
+    .select("id, darakbang_id, user_id, display_name, role, joined_at")
+    .eq("user_id", userId)
+    .order("joined_at", { ascending: false })
+    .limit(1);
+
+  if (memErr || !memberships || !memberships.length) return null;
+  const membership = memberships[0];
+
+  const [roomRes, membersRes] = await Promise.all([
+    sb
+      .from("darakbangs")
+      .select("id, name, invite_code, notice, leader_id, created_at")
+      .eq("id", membership.darakbang_id)
+      .single(),
+    sb
+      .from("darakbang_members")
+      .select("user_id, display_name, role")
+      .eq("darakbang_id", membership.darakbang_id)
+      .order("joined_at", { ascending: true })
+  ]);
+
+  if (roomRes.error || !roomRes.data) return null;
+  const members = Array.isArray(membersRes.data) ? membersRes.data : [];
+
+  return {
+    room: roomRes.data,
+    membership,
+    memberCount: members.length || 1,
+    members
+  };
+}
+
+export async function createDarakbangRoom({ name, notice = "", displayName = "순장" }) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+
+  const { data, error } = await sb.rpc("create_darakbang_room", {
+    p_name: name,
+    p_notice: notice,
+    p_display_name: displayName
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] : data;
+}
+
+export async function joinDarakbangByCode({ inviteCode, displayName = "성도" }) {
+  const sb = await getSupabase();
+  if (!sb) throw new Error("인터넷 연결을 확인해 주세요.");
+
+  const { data, error } = await sb.rpc("join_darakbang_by_code", {
+    p_invite_code: inviteCode,
+    p_display_name: displayName
+  });
+  if (error) throw error;
+  return Array.isArray(data) ? data[0] : data;
+}
+
+export async function updateDarakbangNotice(darakbangId, notice) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId) return false;
+  const { error } = await sb
+    .from("darakbangs")
+    .update({ notice: String(notice || "").trim() })
+    .eq("id", darakbangId);
+  return !error;
+}
+
+export async function leaveDarakbang(darakbangId, userId) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId || !userId) return false;
+  const { error } = await sb
+    .from("darakbang_members")
+    .delete()
+    .eq("darakbang_id", darakbangId)
+    .eq("user_id", userId);
+  return !error;
+}
+
+export async function fetchDarakbangFeed(darakbangId, postType, currentUserId) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId) return [];
+
+  const [postsRes, reactionsRes, commentsRes] = await Promise.all([
+    sb
+      .from("darakbang_posts")
+      .select("*")
+      .eq("darakbang_id", darakbangId)
+      .eq("post_type", postType)
+      .order("created_at", { ascending: false })
+      .limit(60),
+    sb
+      .from("post_reactions")
+      .select("id, post_id, user_id, reaction_type")
+      .eq("darakbang_id", darakbangId)
+      .eq("reaction_type", "pray"),
+    sb
+      .from("post_comments")
+      .select("id, post_id, user_id, author_name, content, created_at")
+      .eq("darakbang_id", darakbangId)
+      .order("created_at", { ascending: true })
+  ]);
+
+  if (postsRes.error) return [];
+  const posts = postsRes.data || [];
+  const reactions = reactionsRes.data || [];
+  const comments = commentsRes.data || [];
+
+  const reactionMap = new Map();
+  reactions.forEach((r) => {
+    if (!reactionMap.has(r.post_id)) {
+      reactionMap.set(r.post_id, { count: 0, userPrayed: false });
+    }
+    const entry = reactionMap.get(r.post_id);
+    entry.count += 1;
+    if (r.user_id === currentUserId) entry.userPrayed = true;
+  });
+
+  const commentMap = new Map();
+  comments.forEach((c) => {
+    if (!commentMap.has(c.post_id)) commentMap.set(c.post_id, []);
+    commentMap.get(c.post_id).push(c);
+  });
+
+  return posts.map((post) => {
+    const rx = reactionMap.get(post.id) || { count: 0, userPrayed: false };
+    return {
+      ...post,
+      prayCount: rx.count,
+      userPrayed: rx.userPrayed,
+      comments: commentMap.get(post.id) || []
+    };
+  });
+}
+
+export async function fetchSharedQtDates(darakbangId, userId) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId || !userId) return new Set();
+  const { data, error } = await sb
+    .from("darakbang_posts")
+    .select("qt_date")
+    .eq("darakbang_id", darakbangId)
+    .eq("user_id", userId)
+    .eq("post_type", "qt");
+  if (error || !data) return new Set();
+  return new Set(data.map((r) => r.qt_date).filter(Boolean));
+}
+
+export async function upsertDarakbangQtPost({
+  darakbangId,
+  userId,
+  authorName,
+  qtDate,
+  verseRef = "",
+  verseText = "",
+  content = ""
+}) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId || !userId || !qtDate) return false;
+  const trimmed = String(content || "").trim();
+  if (!trimmed) return false;
+
+  const { data: existing } = await sb
+    .from("darakbang_posts")
+    .select("id")
+    .eq("darakbang_id", darakbangId)
+    .eq("user_id", userId)
+    .eq("post_type", "qt")
+    .eq("qt_date", qtDate)
+    .maybeSingle();
+
+  if (existing && existing.id) {
+    const { error } = await sb
+      .from("darakbang_posts")
+      .update({
+        author_name: authorName || "성도",
+        verse_ref: verseRef || "",
+        verse_text: verseText || "",
+        content: trimmed,
+        updated_at: new Date().toISOString()
+      })
+      .eq("id", existing.id);
+    return !error;
+  }
+
+  const { error } = await sb.from("darakbang_posts").insert({
+    darakbang_id: darakbangId,
+    user_id: userId,
+    author_name: authorName || "성도",
+    post_type: "qt",
+    qt_date: qtDate,
+    verse_ref: verseRef || "",
+    verse_text: verseText || "",
+    content: trimmed
+  });
+  return !error;
+}
+
+export async function deleteDarakbangQtPost({ darakbangId, userId, qtDate }) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId || !userId || !qtDate) return false;
+  const { error } = await sb
+    .from("darakbang_posts")
+    .delete()
+    .eq("darakbang_id", darakbangId)
+    .eq("user_id", userId)
+    .eq("post_type", "qt")
+    .eq("qt_date", qtDate);
+  return !error;
+}
+
+export async function createDarakbangPrayerPost({ darakbangId, userId, authorName, content }) {
+  const sb = await getSupabase();
+  if (!sb || !darakbangId || !userId) return { error: new Error("로그인이 필요합니다.") };
+  const trimmed = String(content || "").trim();
+  if (!trimmed) return { error: new Error("기도제목을 입력해 주세요.") };
+
+  return sb.from("darakbang_posts").insert({
+    darakbang_id: darakbangId,
+    user_id: userId,
+    author_name: authorName || "성도",
+    post_type: "prayer",
+    content: trimmed
+  });
+}
+
+export async function deleteDarakbangPost(postId) {
+  const sb = await getSupabase();
+  if (!sb || !postId) return false;
+  const { error } = await sb.from("darakbang_posts").delete().eq("id", postId);
+  return !error;
+}
+
+export async function togglePostPrayReaction({ postId, darakbangId, userId, currentlyPrayed }) {
+  const sb = await getSupabase();
+  if (!sb || !postId || !darakbangId || !userId) return false;
+
+  if (currentlyPrayed) {
+    const { error } = await sb
+      .from("post_reactions")
+      .delete()
+      .eq("post_id", postId)
+      .eq("user_id", userId)
+      .eq("reaction_type", "pray");
+    return !error;
+  }
+
+  const { error } = await sb.from("post_reactions").insert({
+    post_id: postId,
+    darakbang_id: darakbangId,
+    user_id: userId,
+    reaction_type: "pray"
+  });
+  return !error;
+}
+
+export async function addPostComment({ postId, darakbangId, userId, authorName, content }) {
+  const sb = await getSupabase();
+  if (!sb || !postId || !darakbangId || !userId) return { error: new Error("로그인이 필요합니다.") };
+  const trimmed = String(content || "").trim();
+  if (!trimmed) return { error: new Error("댓글 내용을 입력해 주세요.") };
+
+  return sb.from("post_comments").insert({
+    post_id: postId,
+    darakbang_id: darakbangId,
+    user_id: userId,
+    author_name: authorName || "성도",
+    content: trimmed
+  });
+}
+
+export async function deletePostComment(commentId) {
+  const sb = await getSupabase();
+  if (!sb || !commentId) return false;
+  const { error } = await sb.from("post_comments").delete().eq("id", commentId);
+  return !error;
+}
