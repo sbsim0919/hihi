@@ -28,6 +28,7 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
   const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
   const exportBackupBtn = document.getElementById("exportBackupBtn");
   const importBackupInput = document.getElementById("importBackupInput");
+  const importBackupLabel = document.getElementById("importBackupLabel");
 
   let notesViewMode = "calendar"; // "calendar" | "list"
 
@@ -349,6 +350,15 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
       a.remove();
       URL.revokeObjectURL(url);
       showToast("묵상·통독 기록 백업 파일을 저장했습니다.");
+    });
+  }
+
+  if (importBackupLabel && importBackupInput) {
+    importBackupLabel.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        importBackupInput.click();
+      }
     });
   }
 

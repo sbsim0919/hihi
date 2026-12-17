@@ -622,7 +622,7 @@ export function createQtModule(state, onOpenPassage) {
 
   async function loadQtData(onLoaded) {
     try {
-      const res = await fetch("data/qt_data.json?v=19");
+      const res = await fetch("data/qt_data.json?v=23");
       if (!res.ok) throw new Error("HTTP " + res.status);
       const data = await res.json();
       state.qtEntries = Array.isArray(data.entries) ? data.entries : [];

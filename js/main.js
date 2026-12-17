@@ -7,8 +7,8 @@ import {
   loadBibleDoneSet,
   loadCustomPlans
 } from "./storage.js";
-import { createQtModule } from "./qt.js";
-import { createNotesModule } from "./notes.js";
+import { createQtModule } from "./qt.js?v=23";
+import { createNotesModule } from "./notes.js?v=23";
 import { createBibleModule } from "./bible.js";
 import { createAuthModule } from "./auth.js";
 import { createDarakbangModule } from "./darakbang.js?v=22";
