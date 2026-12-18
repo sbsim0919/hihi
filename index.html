@@ -7,10 +7,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="한구절 묵상" />
-  <title>한구절 묵상 &amp; 365 성경통독</title>
+  <title>한구절 묵상 &amp; 성경읽기</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="styles.css?v=24" />
 </head>
 <body>
   <div class="app-shell">
@@ -65,7 +65,7 @@
               <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
               <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
             </svg>
-            <span>성경통독</span>
+            <span>성경읽기</span>
           </button>
 
           <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
@@ -174,20 +174,20 @@
         </div>
       </section>
 
-      <!-- 탭 2: 365 성경통독 -->
+      <!-- 탭 2: 성경읽기 -->
       <section id="panel-bible" class="tab-panel" role="tabpanel" aria-labelledby="tab-bible" hidden>
         <div class="bible-stack">
           <!-- 상단 통독률 + 모드 전환 -->
           <article class="paper-card bible-progress-card">
             <div class="card-header-row">
-              <p class="card-eyebrow">성경통독 · 개역한글판</p>
+              <p class="card-eyebrow">성경읽기 · 개역한글판</p>
               <div class="bible-card-top-actions">
                 <button type="button" id="openNewPlanBtn" class="bible-new-plan-btn">+ 새 통독</button>
                 <button type="button" id="bibleResetBtn" class="bible-reset-btn" disabled>초기화</button>
               </div>
             </div>
             <div id="biblePlanSelectRow" class="bible-plan-select-row">
-              <select id="biblePlanSelect" class="bible-select" aria-label="성경통독표 선택"></select>
+              <select id="biblePlanSelect" class="bible-select" aria-label="성경읽기표 선택"></select>
               <button type="button" id="deleteCustomPlanBtn" class="bible-delete-plan-btn" hidden>삭제</button>
             </div>
             <div class="bible-progress-summary">
@@ -321,10 +321,10 @@
     </main>
   </div>
 
-  <!-- 365 성경통독 초기화 확인 모달 -->
+  <!-- 성경읽기 초기화 확인 모달 -->
   <div id="confirmResetModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle" aria-describedby="resetModalDesc" hidden>
     <div class="modal-card">
-      <h2 id="resetModalTitle" class="modal-title">365일 성경통독을 초기화할까요?</h2>
+      <h2 id="resetModalTitle" class="modal-title">성경읽기 기록을 초기화할까요?</h2>
       <p id="resetModalDesc" class="modal-desc"></p>
       <div class="modal-actions">
         <button type="button" id="cancelResetBtn" class="modal-btn modal-btn-cancel">취소</button>
@@ -333,10 +333,10 @@
     </div>
   </div>
 
-  <!-- 새 성경통독 만들기 모달 -->
+  <!-- 새 성경읽기 만들기 모달 -->
   <div id="newPlanModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="newPlanModalTitle" hidden>
     <div class="modal-card new-plan-modal-card">
-      <h2 id="newPlanModalTitle" class="modal-title">새 성경통독 만들기</h2>
+      <h2 id="newPlanModalTitle" class="modal-title">새 성경읽기 만들기</h2>
 
       <div class="new-plan-field">
         <label class="new-plan-label" for="newPlanScopeSelect">읽을 범위</label>
@@ -384,7 +384,7 @@
       <div class="auth-brand-wrap">
         <img src="assets/werye-logo-light.png" alt="대한예수교장로회 위례교회" class="auth-logo logo-light" />
         <img src="assets/werye-logo-dark.png" alt="대한예수교장로회 위례교회" class="auth-logo logo-dark" />
-        <h2 id="authScreenTitle" class="auth-title">한구절 묵상 &amp; 365 성경통독</h2>
+        <h2 id="authScreenTitle" class="auth-title">한구절 묵상 &amp; 성경읽기</h2>
         <p class="auth-subtitle auth-verse">"주의 말씀은 내 발에 등이요 내 길에 빛이니이다"<span class="auth-verse-ref">시편 119:105</span></p>
       </div>
 
@@ -485,6 +485,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=23"></script>
+  <script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>

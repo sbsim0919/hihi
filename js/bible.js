@@ -616,7 +616,7 @@ export function createBibleModule(state) {
     });
   }
 
-  // 새 성경통독 만들기 모달
+  // 새 성경읽기 만들기 모달
   function updateNewPlanPreview() {
     if (!newPlanScopeSelect || !newPlanDaysInput || !newPlanPreviewBox) return;
     const scope = newPlanScopeSelect.value || "all";

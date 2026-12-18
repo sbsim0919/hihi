@@ -7,9 +7,9 @@ import {
   loadBibleDoneSet,
   loadCustomPlans
 } from "./storage.js";
-import { createQtModule } from "./qt.js?v=23";
+import { createQtModule } from "./qt.js?v=24";
 import { createNotesModule } from "./notes.js?v=23";
-import { createBibleModule } from "./bible.js";
+import { createBibleModule } from "./bible.js?v=24";
 import { createAuthModule } from "./auth.js";
 import { createDarakbangModule } from "./darakbang.js?v=22";
 import { fetchUserAllData } from "./supabaseSync.js?v=22";
