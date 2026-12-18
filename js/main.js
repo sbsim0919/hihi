@@ -5,14 +5,15 @@ import {
   writeStorage,
   loadAllRecords,
   loadBibleDoneSet,
-  loadCustomPlans
-} from "./storage.js";
+  loadCustomPlans,
+  loadWeryeProgress
+} from "./storage.js?v=31";
 import { createQtModule } from "./qt.js?v=24";
-import { createNotesModule } from "./notes.js?v=23";
-import { createBibleModule } from "./bible.js?v=26";
+import { createNotesModule } from "./notes.js?v=31";
+import { createBibleModule } from "./bible.js?v=31";
 import { createAuthModule } from "./auth.js";
 import { createDarakbangModule } from "./darakbang.js?v=22";
-import { fetchUserAllData } from "./supabaseSync.js?v=22";
+import { fetchUserAllData } from "./supabaseSync.js?v=31";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -48,6 +49,7 @@ const state = {
   readingPlanDays: [],
   bibleDoneSet: loadBibleDoneSet(),
   customPlans: loadCustomPlans(),
+  weryeProgress: loadWeryeProgress(),
   activePlanId: readStorage(STORAGE_KEYS.activePlanId, "default-365"),
   bibleMode: "plan",
   currentPlanDay: 1,
@@ -71,6 +73,18 @@ const notesModule = createNotesModule(
     qtModule.renderCurrentQt();
     bibleModule.populateBibleSelectors();
     bibleModule.renderBibleTab();
+  },
+  {
+    onOpenKrvPlan(planId) {
+      applyTab("bible");
+      bibleModule.openKrvPlan(planId);
+    },
+    onOpenWeryePrograms() {
+      applyTab("bible");
+      bibleModule.openWeryeView();
+    },
+    getWeryePrograms: () => bibleModule.getWeryePrograms(),
+    ensureWeryeProgramsLoaded: () => bibleModule.ensureWeryeProgramsLoaded()
   }
 );
 
@@ -271,6 +285,7 @@ const authModule = createAuthModule(state, {
       state.qtRecords = cloudData.qtRecords;
       state.bibleDoneSet = cloudData.defaultDoneSet;
       state.customPlans = cloudData.customPlans;
+      state.weryeProgress = cloudData.weryeProgress || {};
       qtModule.renderCurrentQt();
       notesModule.renderNotesTab();
       bibleModule.populateBibleSelectors();
@@ -282,6 +297,7 @@ const authModule = createAuthModule(state, {
     state.qtRecords = loadAllRecords();
     state.bibleDoneSet = loadBibleDoneSet();
     state.customPlans = loadCustomPlans();
+    state.weryeProgress = loadWeryeProgress();
     state.darakbang = null;
     state.sharedQtDates = new Set();
     qtModule.renderCurrentQt();

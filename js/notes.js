@@ -1,18 +1,55 @@
 import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js";
 import {
-  STORAGE_KEYS,
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
-  saveBibleDoneSet,
-  saveCustomPlans,
-  writeStorage
-} from "./storage.js";
-import { deleteQtRecordFromDb } from "./supabaseSync.js";
+  saveWeryeProgress
+} from "./storage.js?v=31";
+import {
+  deleteQtRecordFromDb,
+  upsertWeryeProgressInDb
+} from "./supabaseSync.js?v=31";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
-export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
+const SCOPE_LABELS = {
+  all: "성경 전체",
+  ot: "구약 전체",
+  nt: "신약 전체",
+  gospels: "복음서",
+  psalms_proverbs: "시편·잠언"
+};
+
+function formatShortPct(done, total) {
+  if (!total || done <= 0) return "0%";
+  const pct = (done / total) * 100;
+  if (pct < 1) return `${pct.toFixed(1)}%`;
+  return `${Math.round(pct)}%`;
+}
+
+export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks = {}) {
+  const {
+    onOpenKrvPlan = null,
+    onOpenWeryePrograms = null,
+    getWeryePrograms = null,
+    ensureWeryeProgramsLoaded = null
+  } = callbacks;
+
+  const overviewTabs = document.querySelectorAll(".mynote-overview-card[data-note-section]");
+  const overviewQtValue = document.getElementById("overviewQtValue");
+  const overviewQtBar = document.getElementById("overviewQtBar");
+  const overviewKrvValue = document.getElementById("overviewKrvValue");
+  const overviewKrvBar = document.getElementById("overviewKrvBar");
+  const overviewWeryeValue = document.getElementById("overviewWeryeValue");
+  const overviewWeryeSub = document.getElementById("overviewWeryeSub");
+
+  const myNoteQtView = document.getElementById("myNoteQtView");
+  const myNoteKrvView = document.getElementById("myNoteKrvView");
+  const myNoteWeryeView = document.getElementById("myNoteWeryeView");
+  const myNoteKrvList = document.getElementById("myNoteKrvList");
+  const myNoteWeryeList = document.getElementById("myNoteWeryeList");
+  const openWeryeGuideFromNotesBtn = document.getElementById("openWeryeGuideFromNotesBtn");
+
   const notesSummaryGrid = document.getElementById("notesSummaryGrid");
   const prevMonthBtn = document.getElementById("prevMonthBtn");
   const nextMonthBtn = document.getElementById("nextMonthBtn");
@@ -26,11 +63,99 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
   const notesMonthProgressLabel = document.getElementById("notesMonthProgressLabel");
   const notesMonthProgressPct = document.getElementById("notesMonthProgressPct");
   const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
-  const exportBackupBtn = document.getElementById("exportBackupBtn");
-  const importBackupInput = document.getElementById("importBackupInput");
-  const importBackupLabel = document.getElementById("importBackupLabel");
 
+  let activeNoteSection = "qt"; // "qt" | "krv" | "werye"
   let notesViewMode = "calendar"; // "calendar" | "list"
+  let loadingWeryeForNotes = false;
+
+  function getWeryeEntry(programId) {
+    const map = state.weryeProgress || {};
+    const raw = map[programId];
+    if (!raw || typeof raw !== "object") {
+      return { joined: false, checkedDates: [] };
+    }
+    return {
+      joined: Boolean(raw.joined),
+      checkedDates: Array.isArray(raw.checkedDates) ? [...raw.checkedDates] : []
+    };
+  }
+
+  function getActiveKrvProgress() {
+    const custom = (state.customPlans || []).find((p) => p.id === state.activePlanId);
+    if (custom) {
+      const total = Math.max(1, Number(custom.totalDays) || 1);
+      const done = Array.isArray(custom.doneDays) ? custom.doneDays.length : 0;
+      return { done, total, pct: Math.min(100, (done / total) * 100) };
+    }
+    const total = (state.readingPlanDays && state.readingPlanDays.length) || 365;
+    const done = state.bibleDoneSet ? state.bibleDoneSet.size : 0;
+    return { done, total, pct: Math.min(100, (done / total) * 100) };
+  }
+
+  function getCurrentMonthQtStats() {
+    const ym = AVAILABLE_MONTHS[state.calendarMonthIndex] || "2026-12";
+    const monthEntries = state.qtEntries.filter((e) => e.date.startsWith(ym));
+    let completedCount = 0;
+    let copyDoneCount = 0;
+    let noteCount = 0;
+
+    monthEntries.forEach((e) => {
+      const rec = state.qtRecords[e.date];
+      if (!rec) return;
+      if (rec.completed) completedCount += 1;
+      if (rec.copyDone) copyDoneCount += 1;
+      if ((rec.noteText && rec.noteText.trim()) || (rec.sermonNoteText && rec.sermonNoteText.trim())) {
+        noteCount += 1;
+      }
+    });
+
+    const totalMonthDays = monthEntries.length || 1;
+    const monthPct = Math.round((completedCount / totalMonthDays) * 100);
+    return { ym, monthEntries, completedCount, copyDoneCount, noteCount, totalMonthDays, monthPct };
+  }
+
+  function renderOverviewCards() {
+    const { completedCount, monthPct } = getCurrentMonthQtStats();
+    if (overviewQtValue) overviewQtValue.textContent = `${completedCount}일`;
+    if (overviewQtBar) overviewQtBar.style.width = `${Math.min(100, monthPct)}%`;
+
+    const krv = getActiveKrvProgress();
+    if (overviewKrvValue) overviewKrvValue.textContent = formatShortPct(krv.done, krv.total);
+    if (overviewKrvBar) overviewKrvBar.style.width = `${krv.pct}%`;
+
+    const todayIso = getTodayLocalIso();
+    const progressMap = state.weryeProgress || {};
+    const joinedEntries = Object.values(progressMap).filter((item) => item && item.joined);
+    const joinedCount = joinedEntries.length;
+    const todayDoneCount = joinedEntries.filter(
+      (item) => Array.isArray(item.checkedDates) && item.checkedDates.includes(todayIso)
+    ).length;
+
+    if (overviewWeryeValue) {
+      overviewWeryeValue.textContent = `${joinedCount}개 참여`;
+    }
+    if (overviewWeryeSub) {
+      if (joinedCount === 0) {
+        overviewWeryeSub.textContent = "둘러보기";
+      } else if (todayDoneCount >= joinedCount) {
+        overviewWeryeSub.textContent = `오늘 ${todayDoneCount}/${joinedCount} ✓`;
+      } else {
+        overviewWeryeSub.textContent = `오늘 ${todayDoneCount}/${joinedCount}`;
+      }
+    }
+  }
+
+  function applyNoteSectionVisibility() {
+    overviewTabs.forEach((tab) => {
+      const isSelected = tab.dataset.noteSection === activeNoteSection;
+      tab.classList.toggle("is-active", isSelected);
+      tab.setAttribute("aria-selected", String(isSelected));
+    });
+
+    if (myNoteQtView) myNoteQtView.hidden = activeNoteSection !== "qt";
+    if (myNoteKrvView) myNoteKrvView.hidden = activeNoteSection !== "krv";
+    if (myNoteWeryeView) myNoteWeryeView.hidden = activeNoteSection !== "werye";
+  }
 
   async function handleDeleteQtRecord(dateStr) {
     if (!window.confirm(`${dateStr} 날짜의 묵상 기록(필사·빈칸·묵상노트)을 삭제할까요?`)) {
@@ -42,7 +167,7 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
       await deleteQtRecordFromDb(state.currentUser.id, dateStr);
     }
     renderNotesTab();
-    if (typeof onBackupRestored === "function") onBackupRestored();
+    if (typeof onDataChanged === "function") onDataChanged();
     showToast("묵상 기록을 삭제했습니다.");
   }
 
@@ -97,10 +222,10 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
     });
   }
 
-  function renderNotesTab() {
-    if (!notesSummaryGrid || !calendarGrid || !notesDetailCard) return;
+  function renderQtView() {
+    if (!calendarGrid || !notesDetailCard) return;
 
-    const ym = AVAILABLE_MONTHS[state.calendarMonthIndex] || "2026-12";
+    const { ym, completedCount, copyDoneCount, noteCount, totalMonthDays, monthPct } = getCurrentMonthQtStats();
     const [yearStr, monthStr] = ym.split("-");
     const year = Number(yearStr);
     const month = Number(monthStr);
@@ -116,29 +241,12 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
       state.selectedCalendarDate = todayIso.startsWith(ym) ? todayIso : `${ym}-01`;
     }
 
-    const monthEntries = state.qtEntries.filter((e) => e.date.startsWith(ym));
-    let completedCount = 0;
-    let copyDoneCount = 0;
-    let noteCount = 0;
-
-    monthEntries.forEach((e) => {
-      const rec = state.qtRecords[e.date];
-      if (!rec) return;
-      if (rec.completed) completedCount += 1;
-      if (rec.copyDone) copyDoneCount += 1;
-      if ((rec.noteText && rec.noteText.trim()) || (rec.sermonNoteText && rec.sermonNoteText.trim())) {
-        noteCount += 1;
-      }
-    });
-
     const streakDays = calcStreakDays(state.qtRecords);
     const streakBadge = document.getElementById("notesStreakBadge");
     if (streakBadge) {
       streakBadge.textContent = streakDays > 0 ? `연속 묵상 🌱 ${streakDays}일째` : "오늘 묵상 시작 🌱";
     }
 
-    const totalMonthDays = monthEntries.length || 1;
-    const monthPct = Math.round((completedCount / totalMonthDays) * 100);
     if (notesMonthProgressLabel) {
       notesMonthProgressLabel.textContent = `${month}월 묵상 달성률 (${completedCount}/${totalMonthDays}일)`;
     }
@@ -149,20 +257,13 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
       notesMonthProgressFill.style.width = `${Math.min(100, monthPct)}%`;
     }
 
-    notesSummaryGrid.innerHTML = `
-      <div class="summary-stat-box is-highlight">
-        <span class="summary-stat-num">${completedCount}일</span>
-        <span class="summary-stat-label">묵상 완료</span>
-      </div>
-      <div class="summary-stat-box">
-        <span class="summary-stat-num">${copyDoneCount}회</span>
-        <span class="summary-stat-label">한 구절 필사</span>
-      </div>
-      <div class="summary-stat-box">
-        <span class="summary-stat-num">${noteCount}개</span>
-        <span class="summary-stat-label">작성한 노트</span>
-      </div>
-    `;
+    if (notesSummaryGrid) {
+      notesSummaryGrid.innerHTML = `
+        <span class="notes-inline-stat">한 구절 필사 <strong>${copyDoneCount}회</strong></span>
+        <span class="notes-inline-dot" aria-hidden="true">·</span>
+        <span class="notes-inline-stat">작성한 노트 <strong>${noteCount}개</strong></span>
+      `;
+    }
 
     const isCal = notesViewMode === "calendar";
     if (notesViewCalBtn) {
@@ -222,7 +323,7 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
     calendarGrid.querySelectorAll(".calendar-day[data-cal-date]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.selectedCalendarDate = btn.dataset.calDate;
-        renderNotesTab();
+        renderQtView();
       });
     });
 
@@ -298,17 +399,244 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
     }
   }
 
+  function renderKrvView() {
+    if (!myNoteKrvList) return;
+
+    const defaultTotal = (state.readingPlanDays && state.readingPlanDays.length) || 365;
+    const defaultDone = state.bibleDoneSet ? state.bibleDoneSet.size : 0;
+
+    const planCards = [
+      {
+        id: "default-365",
+        title: "기본 · 성경 전체 365일 통독",
+        subtitle: "개역한글판 · 성경 66권 전체",
+        done: defaultDone,
+        total: defaultTotal,
+        isActive: state.activePlanId === "default-365"
+      },
+      ...(state.customPlans || []).map((p) => ({
+        id: p.id,
+        title: p.title,
+        subtitle: `맞춤 통독 · ${SCOPE_LABELS[p.scope] || "성경"}`,
+        done: Array.isArray(p.doneDays) ? p.doneDays.length : 0,
+        total: Math.max(1, Number(p.totalDays) || 1),
+        isActive: state.activePlanId === p.id
+      }))
+    ];
+
+    myNoteKrvList.innerHTML = planCards
+      .map((plan) => {
+        const pctNum = Math.min(100, (plan.done / plan.total) * 100);
+        const pctLabel = formatShortPct(plan.done, plan.total);
+        return `
+          <article class="paper-card mynote-krv-card${plan.isActive ? " is-active-plan" : ""}">
+            <div class="mynote-krv-top">
+              <div class="mynote-krv-title-wrap">
+                <h3 class="mynote-krv-title">${escapeHtml(plan.title)}</h3>
+                <p class="mynote-krv-sub">${escapeHtml(plan.subtitle)}</p>
+              </div>
+              <strong class="mynote-krv-pct">${escapeHtml(pctLabel)}</strong>
+            </div>
+
+            <div class="progress-track" aria-hidden="true">
+              <div class="progress-fill is-krv" style="width: ${pctNum}%;"></div>
+            </div>
+
+            <div class="mynote-krv-footer">
+              <span class="mynote-krv-count">${plan.done} / ${plan.total}일 완료</span>
+              <button type="button" class="mynote-krv-open-btn" data-open-krv-plan="${escapeHtml(plan.id)}">
+                이어서 읽기 →
+              </button>
+            </div>
+          </article>
+        `;
+      })
+      .join("");
+
+    myNoteKrvList.querySelectorAll("[data-open-krv-plan]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        if (typeof onOpenKrvPlan === "function") {
+          onOpenKrvPlan(btn.dataset.openKrvPlan);
+        }
+      });
+    });
+  }
+
+  function persistWeryeEntry(programId, nextEntry) {
+    if (!state.weryeProgress || typeof state.weryeProgress !== "object") {
+      state.weryeProgress = {};
+    }
+    state.weryeProgress[programId] = nextEntry;
+    saveWeryeProgress(state.weryeProgress);
+
+    if (state.currentUser) {
+      upsertWeryeProgressInDb(state.currentUser.id, programId, nextEntry);
+    }
+    renderOverviewCards();
+    renderWeryeView();
+  }
+
+  function renderWeryeView() {
+    if (!myNoteWeryeList) return;
+    const programs = typeof getWeryePrograms === "function" ? getWeryePrograms() : [];
+
+    if (!programs.length) {
+      if (!loadingWeryeForNotes && typeof ensureWeryeProgramsLoaded === "function") {
+        loadingWeryeForNotes = true;
+        myNoteWeryeList.innerHTML = `
+          <article class="paper-card">
+            <p class="card-body" style="margin:0;">WE례교회 성경읽기 과정을 불러오고 있습니다...</p>
+          </article>
+        `;
+        ensureWeryeProgramsLoaded().finally(() => {
+          loadingWeryeForNotes = false;
+          renderOverviewCards();
+          renderWeryeView();
+        });
+        return;
+      }
+      myNoteWeryeList.innerHTML = `
+        <article class="paper-card">
+          <p class="card-body" style="margin:0;">WE례교회 성경읽기 과정 정보를 불러오지 못했습니다. 잠시 후 다시 시도해 주세요.</p>
+        </article>
+      `;
+      return;
+    }
+
+    const todayIso = getTodayLocalIso();
+
+    myNoteWeryeList.innerHTML = programs
+      .map((p) => {
+        const isOpen = Boolean(p.is_open);
+        const entry = getWeryeEntry(p.id);
+        const isJoined = entry.joined;
+        const checkedToday = entry.checkedDates.includes(todayIso);
+        const totalChecked = entry.checkedDates.length;
+
+        const isRtb = p.id === "rtb-ot" || p.id === "rtb-nt";
+        const displayTitle = isRtb && p.subtitle ? `${p.title} · ${p.subtitle}` : (p.title || "");
+        const displaySub = p.current_book || p.subtitle || "";
+
+        return `
+          <article class="paper-card mynote-werye-card${isJoined ? " is-joined" : ""}">
+            <div class="mynote-werye-head">
+              <span class="werye-status-badge ${isOpen ? "is-open" : "is-closed"}">
+                ${isOpen ? '<span class="werye-status-dot" aria-hidden="true"></span><span>신청 중</span>' : "<span>신청 기간 아님</span>"}
+              </span>
+              <button
+                type="button"
+                class="mynote-join-toggle-btn${isJoined ? " is-joined" : ""}"
+                data-werye-join="${escapeHtml(p.id)}"
+                aria-pressed="${isJoined}"
+              >
+                ${isJoined ? "참여 중 ✓" : "참여하기"}
+              </button>
+            </div>
+
+            <div class="mynote-werye-info">
+              <h3 class="mynote-werye-title">${escapeHtml(displayTitle)}</h3>
+              ${displaySub ? `<p class="mynote-werye-sub">${escapeHtml(displaySub)}</p>` : ""}
+            </div>
+
+            ${isJoined ? `
+              <div class="mynote-werye-check-row">
+                <span class="mynote-werye-total">총 <strong>${totalChecked}일</strong> 읽음</span>
+                <button
+                  type="button"
+                  class="mynote-today-check-btn${checkedToday ? " is-checked" : ""}"
+                  data-werye-check="${escapeHtml(p.id)}"
+                  aria-pressed="${checkedToday}"
+                >
+                  ${checkedToday ? "오늘 읽음 ✓" : "오늘 읽음 체크"}
+                </button>
+              </div>
+            ` : ""}
+          </article>
+        `;
+      })
+      .join("");
+
+    myNoteWeryeList.querySelectorAll("[data-werye-join]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pid = btn.dataset.weryeJoin;
+        const cur = getWeryeEntry(pid);
+        const nextJoined = !cur.joined;
+        persistWeryeEntry(pid, {
+          joined: nextJoined,
+          checkedDates: cur.checkedDates
+        });
+        showToast(nextJoined ? "참여 중인 과정에 추가했습니다." : "참여 표시를 해제했습니다.");
+      });
+    });
+
+    myNoteWeryeList.querySelectorAll("[data-werye-check]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const pid = btn.dataset.weryeCheck;
+        const cur = getWeryeEntry(pid);
+        const set = new Set(cur.checkedDates);
+        let nextChecked = false;
+        if (set.has(todayIso)) {
+          set.delete(todayIso);
+          nextChecked = false;
+        } else {
+          set.add(todayIso);
+          nextChecked = true;
+        }
+        persistWeryeEntry(pid, {
+          joined: true,
+          checkedDates: [...set].sort()
+        });
+        showToast(nextChecked ? "오늘의 성경읽기를 완료했습니다!" : "오늘 읽음 체크를 취소했습니다.");
+      });
+    });
+  }
+
+  function renderNotesTab() {
+    renderOverviewCards();
+    applyNoteSectionVisibility();
+    renderQtView();
+    if (activeNoteSection === "krv") {
+      renderKrvView();
+    } else if (activeNoteSection === "werye") {
+      renderWeryeView();
+    }
+  }
+
+  overviewTabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      const next = tab.dataset.noteSection;
+      if (next !== "qt" && next !== "krv" && next !== "werye") return;
+      activeNoteSection = next;
+      applyNoteSectionVisibility();
+      if (activeNoteSection === "qt") {
+        renderQtView();
+      } else if (activeNoteSection === "krv") {
+        renderKrvView();
+      } else if (activeNoteSection === "werye") {
+        renderWeryeView();
+      }
+    });
+  });
+
+  if (openWeryeGuideFromNotesBtn) {
+    openWeryeGuideFromNotesBtn.addEventListener("click", () => {
+      if (typeof onOpenWeryePrograms === "function") {
+        onOpenWeryePrograms();
+      }
+    });
+  }
+
   if (notesViewCalBtn) {
     notesViewCalBtn.addEventListener("click", () => {
       notesViewMode = "calendar";
-      renderNotesTab();
+      renderQtView();
     });
   }
 
   if (notesViewListBtn) {
     notesViewListBtn.addEventListener("click", () => {
       notesViewMode = "list";
-      renderNotesTab();
+      renderQtView();
     });
   }
 
@@ -316,7 +644,8 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
     prevMonthBtn.addEventListener("click", () => {
       if (state.calendarMonthIndex > 0) {
         state.calendarMonthIndex -= 1;
-        renderNotesTab();
+        renderOverviewCards();
+        renderQtView();
       }
     });
   }
@@ -325,87 +654,9 @@ export function createNotesModule(state, onOpenQtDate, onBackupRestored) {
     nextMonthBtn.addEventListener("click", () => {
       if (state.calendarMonthIndex < AVAILABLE_MONTHS.length - 1) {
         state.calendarMonthIndex += 1;
-        renderNotesTab();
+        renderOverviewCards();
+        renderQtView();
       }
-    });
-  }
-
-  if (exportBackupBtn) {
-    exportBackupBtn.addEventListener("click", () => {
-      const payload = {
-        version: 2,
-        exportedAt: new Date().toISOString(),
-        qtRecords: state.qtRecords,
-        bibleDoneDays: [...state.bibleDoneSet].sort((a, b) => a - b),
-        customPlans: state.customPlans,
-        activePlanId: state.activePlanId
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `werye-qt-backup-${getTodayLocalIso()}.json`;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-      showToast("묵상·통독 기록 백업 파일을 저장했습니다.");
-    });
-  }
-
-  if (importBackupLabel && importBackupInput) {
-    importBackupLabel.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        importBackupInput.click();
-      }
-    });
-  }
-
-  if (importBackupInput) {
-    importBackupInput.addEventListener("change", () => {
-      const file = importBackupInput.files && importBackupInput.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(String(reader.result || "{}"));
-          if (!parsed || typeof parsed !== "object") throw new Error("Invalid backup");
-          if (parsed.qtRecords && typeof parsed.qtRecords === "object") {
-            state.qtRecords = { ...state.qtRecords, ...parsed.qtRecords };
-            persistRecords(state.qtRecords);
-          }
-          if (Array.isArray(parsed.bibleDoneDays)) {
-            parsed.bibleDoneDays.forEach((d) => {
-              const num = Number(d);
-              if (num >= 1 && num <= 365) state.bibleDoneSet.add(num);
-            });
-            saveBibleDoneSet(state.bibleDoneSet);
-          }
-          if (Array.isArray(parsed.customPlans)) {
-            const existingMap = new Map(state.customPlans.map((p) => [p.id, p]));
-            parsed.customPlans.forEach((p) => {
-              if (p && p.id && p.title && p.scope && p.totalDays) {
-                existingMap.set(p.id, p);
-              }
-            });
-            state.customPlans = [...existingMap.values()];
-            saveCustomPlans(state.customPlans);
-          }
-          if (typeof parsed.activePlanId === "string" && parsed.activePlanId) {
-            state.activePlanId = parsed.activePlanId;
-            writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
-          }
-          renderNotesTab();
-          if (typeof onBackupRestored === "function") onBackupRestored();
-          showToast("묵상·통독 기록을 안전하게 불러왔습니다.");
-        } catch {
-          showToast("올바른 백업 파일(.json)이 아닙니다.");
-        } finally {
-          importBackupInput.value = "";
-        }
-      };
-      reader.readAsText(file, "utf-8");
     });
   }
 

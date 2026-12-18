@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=31" />
 </head>
 <body>
   <div class="app-shell">
@@ -76,7 +76,7 @@
               <line x1="8" y1="2" x2="8" y2="6"></line>
               <line x1="3" y1="10" x2="21" y2="10"></line>
             </svg>
-            <span>묵상노트</span>
+            <span>나의노트</span>
           </button>
 
           <button type="button" id="tab-darakbang" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-darakbang" data-tab="darakbang">
@@ -300,79 +300,132 @@
         </div>
       </section>
 
-      <!-- 탭 3: 내 묵상노트 -->
+      <!-- 탭 3: 나의노트 (3대 영성 습관 통합 대시보드) -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
-          <article id="notesSummaryCard" class="paper-card notes-summary-card">
-            <div class="card-header-row">
-              <p class="card-eyebrow">나의 묵상 요약</p>
-              <span id="notesStreakBadge" class="streak-pill">오늘 묵상 시작</span>
-            </div>
-            <div id="notesSummaryGrid" class="notes-summary-grid"></div>
-            <div id="notesMonthProgressWrap" class="notes-month-progress">
-              <div class="notes-month-progress-top">
-                <span id="notesMonthProgressLabel" class="notes-month-progress-label">12월 묵상 달성률</span>
-                <strong id="notesMonthProgressPct" class="notes-month-progress-pct">0%</strong>
+          <!-- 최상단 3단 요약·전환 카드 -->
+          <div id="myNoteOverviewGrid" class="mynote-overview-grid" role="tablist" aria-label="나의노트 영역 선택">
+            <button
+              type="button"
+              id="myNoteTabQt"
+              class="mynote-overview-card is-qt is-active"
+              role="tab"
+              aria-selected="true"
+              aria-controls="myNoteQtView"
+              data-note-section="qt"
+            >
+              <span class="mynote-overview-label">한구절 묵상</span>
+              <strong id="overviewQtValue" class="mynote-overview-value">0일</strong>
+              <span class="mynote-mini-bar" aria-hidden="true">
+                <span id="overviewQtBar" class="mynote-mini-bar-fill is-qt" style="width: 0%;"></span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="myNoteTabKrv"
+              class="mynote-overview-card is-krv"
+              role="tab"
+              aria-selected="false"
+              aria-controls="myNoteKrvView"
+              data-note-section="krv"
+            >
+              <span class="mynote-overview-label">성경통독</span>
+              <strong id="overviewKrvValue" class="mynote-overview-value">0%</strong>
+              <span class="mynote-mini-bar" aria-hidden="true">
+                <span id="overviewKrvBar" class="mynote-mini-bar-fill is-krv" style="width: 0%;"></span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              id="myNoteTabWerye"
+              class="mynote-overview-card is-werye"
+              role="tab"
+              aria-selected="false"
+              aria-controls="myNoteWeryeView"
+              data-note-section="werye"
+            >
+              <span class="mynote-overview-label">WE례교회</span>
+              <strong id="overviewWeryeValue" class="mynote-overview-value">0개 참여</strong>
+              <span id="overviewWeryeSub" class="mynote-overview-sub">둘러보기</span>
+            </button>
+          </div>
+
+          <!-- 상세 뷰 1: 한구절 묵상 -->
+          <div id="myNoteQtView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabQt">
+            <article id="notesSummaryCard" class="paper-card notes-summary-card">
+              <div class="card-header-row">
+                <p class="card-eyebrow">한구절 묵상 기록</p>
+                <span id="notesStreakBadge" class="streak-pill">오늘 묵상 시작 🌱</span>
               </div>
-              <div class="progress-track" aria-hidden="true">
-                <div id="notesMonthProgressFill" class="progress-fill is-green" style="width: 0%;"></div>
+              <div id="notesMonthProgressWrap" class="notes-month-progress is-compact">
+                <div class="notes-month-progress-top">
+                  <span id="notesMonthProgressLabel" class="notes-month-progress-label">12월 묵상 달성률</span>
+                  <strong id="notesMonthProgressPct" class="notes-month-progress-pct">0%</strong>
+                </div>
+                <div class="progress-track" aria-hidden="true">
+                  <div id="notesMonthProgressFill" class="progress-fill is-green" style="width: 0%;"></div>
+                </div>
               </div>
-            </div>
+              <div id="notesSummaryGrid" class="notes-summary-inline"></div>
 
-            <div class="bible-mode-switch" role="group" aria-label="묵상 보관함 보기 방식">
-              <button type="button" id="notesViewCalBtn" class="bible-mode-btn is-active" aria-pressed="true">달력 보기</button>
-              <button type="button" id="notesViewListBtn" class="bible-mode-btn" aria-pressed="false">묵상 보관함</button>
-            </div>
-          </article>
+              <div class="bible-mode-switch" role="group" aria-label="묵상 보관함 보기 방식">
+                <button type="button" id="notesViewCalBtn" class="bible-mode-btn is-active" aria-pressed="true">달력 보기</button>
+                <button type="button" id="notesViewListBtn" class="bible-mode-btn" aria-pressed="false">묵상 보관함</button>
+              </div>
+            </article>
 
-          <div id="notesArchiveListWrap" class="notes-archive-stack" hidden></div>
+            <div id="notesArchiveListWrap" class="notes-archive-stack" hidden></div>
 
-          <article id="notesCalendarCard" class="paper-card">
-            <div class="calendar-header">
-              <button type="button" id="prevMonthBtn" class="date-arrow-btn" aria-label="이전 달">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="15 18 9 12 15 6"></polyline>
-                </svg>
-              </button>
-              <h2 id="calendarMonthTitle" class="calendar-month-title">2026년 12월</h2>
-              <button type="button" id="nextMonthBtn" class="date-arrow-btn" aria-label="다음 달">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <polyline points="9 18 15 12 9 6"></polyline>
-                </svg>
-              </button>
-            </div>
+            <article id="notesCalendarCard" class="paper-card">
+              <div class="calendar-header">
+                <button type="button" id="prevMonthBtn" class="date-arrow-btn" aria-label="이전 달">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="15 18 9 12 15 6"></polyline>
+                  </svg>
+                </button>
+                <h2 id="calendarMonthTitle" class="calendar-month-title">2026년 12월</h2>
+                <button type="button" id="nextMonthBtn" class="date-arrow-btn" aria-label="다음 달">
+                  <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                  </svg>
+                </button>
+              </div>
 
-            <div class="calendar-weekdays" aria-hidden="true">
-              <span class="is-sun">일</span>
-              <span>월</span>
-              <span>화</span>
-              <span>수</span>
-              <span>목</span>
-              <span>금</span>
-              <span class="is-sat">토</span>
-            </div>
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span class="is-sun">일</span>
+                <span>월</span>
+                <span>화</span>
+                <span>수</span>
+                <span>목</span>
+                <span>금</span>
+                <span class="is-sat">토</span>
+              </div>
 
-            <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="묵상 달력"></div>
+              <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="묵상 달력"></div>
 
-            <div class="calendar-legend">
-              <span class="legend-item"><i class="legend-dot is-completed"></i>묵상 완료</span>
-              <span class="legend-item"><i class="legend-dot is-activity"></i>필사·노트 기록</span>
-            </div>
-          </article>
+              <div class="calendar-legend">
+                <span class="legend-item"><i class="legend-dot is-completed"></i>묵상 완료</span>
+                <span class="legend-item"><i class="legend-dot is-activity"></i>필사·노트 기록</span>
+              </div>
+            </article>
 
-          <article id="notesDetailCard" class="paper-card"></article>
+            <article id="notesDetailCard" class="paper-card"></article>
+          </div>
 
-          <article class="paper-card backup-card">
-            <p class="card-eyebrow">기록 백업 및 복원</p>
-            <p class="card-note" style="border-top: none; padding-top: 0; margin-bottom: 12px;">
-              브라우저 캐시를 지우거나 다른 기기로 옮길 때를 대비해 묵상·통독 기록을 파일로 저장하거나 불러올 수 있습니다.
-            </p>
-            <div class="backup-actions">
-              <button type="button" id="exportBackupBtn" class="backup-btn">기록 백업하기</button>
-              <label id="importBackupLabel" for="importBackupInput" class="backup-btn is-secondary" role="button" tabindex="0">기록 불러오기</label>
-              <input type="file" id="importBackupInput" accept="application/json,.json" hidden />
-            </div>
-          </article>
+          <!-- 상세 뷰 2: 성경통독 · 개역한글판 -->
+          <div id="myNoteKrvView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabKrv" hidden>
+            <div id="myNoteKrvList" class="mynote-krv-stack"></div>
+          </div>
+
+          <!-- 상세 뷰 3: WE례교회 성경읽기 -->
+          <div id="myNoteWeryeView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabWerye" hidden>
+            <div id="myNoteWeryeList" class="mynote-werye-stack"></div>
+            <button type="button" id="openWeryeGuideFromNotesBtn" class="mynote-werye-guide-btn">
+              WE례교회 프로그램 안내 보기 →
+            </button>
+          </div>
         </div>
       </section>
 
@@ -547,6 +600,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=30"></script>
+  <script type="module" src="js/main.js?v=31"></script>
 </body>
 </html>

@@ -9,7 +9,8 @@ export const STORAGE_KEYS = {
   customPlans: "qt_app_custom_plans_v1",
   activePlanId: "qt_app_active_plan_id",
   hideInstallBanner: "qt_app_hide_install_banner",
-  guestMode: "qt_app_guest_mode"
+  guestMode: "qt_app_guest_mode",
+  weryeProgress: "qt_app_werye_progress_v1"
 };
 
 let warnedStorageError = false;
@@ -106,6 +107,33 @@ export function loadCustomPlans() {
 
 export function saveCustomPlans(plans) {
   return writeStorage(STORAGE_KEYS.customPlans, JSON.stringify(plans));
+}
+
+export function loadWeryeProgress() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.weryeProgress);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return {};
+    const clean = {};
+    Object.keys(parsed).forEach((pid) => {
+      const item = parsed[pid];
+      if (!item || typeof item !== "object") return;
+      clean[pid] = {
+        joined: Boolean(item.joined),
+        checkedDates: Array.isArray(item.checkedDates)
+          ? [...new Set(item.checkedDates.map(String).filter(Boolean))].sort()
+          : []
+      };
+    });
+    return clean;
+  } catch {
+    return {};
+  }
+}
+
+export function saveWeryeProgress(progressMap) {
+  return writeStorage(STORAGE_KEYS.weryeProgress, JSON.stringify(progressMap || {}));
 }
 
 export function hasAnyRecordActivity(rec) {

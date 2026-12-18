@@ -1,11 +1,11 @@
 import { escapeHtml, showToast } from "./utils.js";
-import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js";
+import { STORAGE_KEYS, writeStorage, saveBibleDoneSet, saveCustomPlans } from "./storage.js?v=31";
 import {
   syncBibleDayInDb,
   resetBiblePlanInDb,
   upsertCustomPlanInDb,
   deleteCustomPlanInDb
-} from "./supabaseSync.js";
+} from "./supabaseSync.js?v=31";
 
 const SCOPE_LABELS = {
   all: "성경 전체",
@@ -548,16 +548,16 @@ export function createBibleModule(state) {
   async function ensureWeryeProgramsLoaded() {
     if (weryeProgramsData) {
       renderWeryePrograms(weryeProgramsData);
-      return;
+      return weryeProgramsData;
     }
     if (weryeProgramsPromise) {
       await weryeProgramsPromise;
-      return;
+      return weryeProgramsData;
     }
 
     weryeProgramsPromise = (async () => {
       try {
-        const res = await fetch("data/werye_bible_programs.json?v=26");
+        const res = await fetch("data/werye_bible_programs.json?v=31");
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const json = await res.json();
         weryeProgramsData = json;
@@ -577,6 +577,13 @@ export function createBibleModule(state) {
     })();
 
     await weryeProgramsPromise;
+    return weryeProgramsData;
+  }
+
+  function getWeryePrograms() {
+    return Array.isArray(weryeProgramsData && weryeProgramsData.programs)
+      ? weryeProgramsData.programs
+      : [];
   }
 
   function setBibleSubView(nextView, { scrollTop = true } = {}) {
@@ -933,11 +940,35 @@ export function createBibleModule(state) {
     await renderBibleTab();
   }
 
+  async function openKrvPlan(planId) {
+    state.activePlanId = planId || "default-365";
+    writeStorage(STORAGE_KEYS.activePlanId, state.activePlanId);
+    state.bibleMode = "plan";
+    setBibleSubView("krv", { scrollTop: false });
+    await ensureBibleLoaded();
+
+    const planInfo = getActivePlanInfo();
+    const firstUnread = planInfo.days.find((d) => !planInfo.doneSet.has(d.day));
+    state.currentPlanDay = firstUnread ? firstUnread.day : 1;
+
+    populateBibleSelectors();
+    await renderBibleTab();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function openWeryeView() {
+    setBibleSubView("werye", { scrollTop: true });
+  }
+
   return {
     ensureBibleLoaded,
     renderBibleTab,
     populateBibleSelectors,
     openPassageRef,
+    openKrvPlan,
+    openWeryeView,
+    getWeryePrograms,
+    ensureWeryeProgramsLoaded,
     showBibleMenu
   };
 }

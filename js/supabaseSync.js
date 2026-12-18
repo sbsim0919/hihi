@@ -103,10 +103,11 @@ export async function fetchUserAllData(userId) {
   const sb = await getSupabase();
   if (!sb || !userId) return null;
 
-  const [qtRes, bibleRes, plansRes] = await Promise.all([
+  const [qtRes, bibleRes, plansRes, weryeRes] = await Promise.all([
     sb.from("qt_records").select("*").eq("user_id", userId),
     sb.from("bible_reading_logs").select("*").eq("user_id", userId).eq("is_completed", true),
-    sb.from("custom_reading_plans").select("*").eq("user_id", userId).order("created_at", { ascending: true })
+    sb.from("custom_reading_plans").select("*").eq("user_id", userId).order("created_at", { ascending: true }),
+    sb.from("werye_program_progress").select("*").eq("user_id", userId)
   ]);
 
   if (qtRes.error || bibleRes.error || plansRes.error) {
@@ -149,7 +150,66 @@ export async function fetchUserAllData(userId) {
     doneDays: (planDoneMap.get(row.plan_id) || []).sort((a, b) => a - b)
   }));
 
-  return { qtRecords, defaultDoneSet, customPlans };
+  const weryeProgress = {};
+  if (!weryeRes.error && Array.isArray(weryeRes.data)) {
+    weryeRes.data.forEach((row) => {
+      if (!row || !row.program_id) return;
+      weryeProgress[row.program_id] = {
+        joined: Boolean(row.is_joined),
+        checkedDates: Array.isArray(row.checked_dates)
+          ? [...new Set(row.checked_dates.map(String).filter(Boolean))].sort()
+          : []
+      };
+    });
+  }
+
+  return { qtRecords, defaultDoneSet, customPlans, weryeProgress };
+}
+
+export async function fetchWeryeProgress(userId) {
+  if (!userId) return {};
+  const sb = await getSupabase();
+  if (!sb) return {};
+  const { data, error } = await sb
+    .from("werye_program_progress")
+    .select("*")
+    .eq("user_id", userId);
+  if (error || !Array.isArray(data)) return {};
+  const progress = {};
+  data.forEach((row) => {
+    if (!row || !row.program_id) return;
+    progress[row.program_id] = {
+      joined: Boolean(row.is_joined),
+      checkedDates: Array.isArray(row.checked_dates)
+        ? [...new Set(row.checked_dates.map(String).filter(Boolean))].sort()
+        : []
+    };
+  });
+  return progress;
+}
+
+export async function upsertWeryeProgressInDb(userId, programId, { joined, checkedDates }) {
+  if (!userId || !programId) return false;
+  const sb = await getSupabase();
+  if (!sb) return false;
+  const cleanDates = Array.isArray(checkedDates)
+    ? [...new Set(checkedDates.map(String).filter(Boolean))].sort()
+    : [];
+  const { error } = await sb.from("werye_program_progress").upsert(
+    {
+      user_id: userId,
+      program_id: programId,
+      is_joined: Boolean(joined),
+      checked_dates: cleanDates,
+      updated_at: new Date().toISOString()
+    },
+    { onConflict: "user_id,program_id" }
+  );
+  if (error) {
+    showToast("클라우드 저장 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.");
+    return false;
+  }
+  return true;
 }
 
 export function scheduleQtUpsert(userId, dateStr, record) {
