@@ -2462,39 +2462,39 @@ html[data-theme="dark"] .qt-top-hub-card .date-today-btn {
 }
 
 .paper-card.bible-progress-card {
-  background: linear-gradient(180deg, #EFF7F2 0%, #E4F2EA 100%);
-  border: 1.5px solid #BCD8C7;
-  border-top: 4px solid #2D8659;
-  box-shadow: 0 4px 14px rgba(45, 134, 89, 0.08);
+  background: linear-gradient(180deg, #FBF6EC 0%, #F5ECDC 100%);
+  border: 1.5px solid #E2D3BE;
+  border-top: 4px solid #7A5229;
+  box-shadow: 0 4px 14px rgba(122, 82, 41, 0.08);
 }
 
 .paper-card.bible-progress-card .card-eyebrow::before {
-  background-color: #2D8659;
+  background-color: #7A5229;
 }
 
 .paper-card.bible-progress-card .bible-select {
   background-color: rgba(255, 255, 255, 0.88);
-  border-color: #C3DACC;
+  border-color: #DFCBB0;
 }
 
 .paper-card.bible-progress-card .bible-mode-switch {
-  background-color: rgba(45, 134, 89, 0.1);
+  background-color: rgba(122, 82, 41, 0.1);
 }
 
 html[data-theme="dark"] .paper-card.bible-progress-card {
-  background: linear-gradient(180deg, #1E2B23 0%, #18231C 100%);
-  border-color: #314B3C;
-  border-top-color: #52B788;
+  background: linear-gradient(180deg, #2D251C 0%, #241E16 100%);
+  border-color: #4A3B2C;
+  border-top-color: #C89B63;
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
 }
 
 html[data-theme="dark"] .paper-card.bible-progress-card .card-eyebrow::before {
-  background-color: #52B788;
+  background-color: #C89B63;
 }
 
 html[data-theme="dark"] .paper-card.bible-progress-card .bible-select {
   background-color: rgba(25, 23, 20, 0.55);
-  border-color: #355242;
+  border-color: #4A3B2C;
 }
 
 html[data-theme="dark"] .paper-card.bible-progress-card .bible-mode-switch {
