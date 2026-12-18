@@ -3181,3 +3181,655 @@ html[data-theme="dark"] .qt-share-darakbang-row {
   color: var(--text-primary);
   word-break: keep-all;
 }
+
+/* ==========================================================================
+   성경읽기 2단계 메뉴 구조(2카드 선택 → 상세) & WE례교회 성경읽기 프로그램
+   ========================================================================== */
+.bible-menu-stack,
+.bible-subview-section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.bible-menu-stack[hidden],
+.bible-subview-section[hidden] {
+  display: none;
+}
+
+.bible-menu-card {
+  appearance: none;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 20px;
+  padding: 0;
+  border: 1.5px solid var(--border);
+  background-color: var(--bg-surface);
+  box-shadow: 0 6px 18px rgba(43, 37, 32, 0.08);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.bible-menu-card:active {
+  transform: scale(0.99);
+}
+
+.bible-menu-card.is-krv {
+  border-color: #E2D3BE;
+}
+
+.bible-menu-card.is-krv:hover {
+  box-shadow: 0 10px 24px rgba(122, 82, 41, 0.14);
+}
+
+.bible-menu-card.is-krv:focus-visible {
+  outline: 2.5px solid #7A5229;
+  outline-offset: 2px;
+}
+
+.bible-menu-card.is-werye {
+  border-color: #C5E2D2;
+}
+
+.bible-menu-card.is-werye:hover {
+  box-shadow: 0 10px 24px rgba(31, 122, 77, 0.14);
+}
+
+.bible-menu-card.is-werye:focus-visible {
+  outline: 2.5px solid #1F7A4D;
+  outline-offset: 2px;
+}
+
+html[data-theme="dark"] .bible-menu-card {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
+}
+
+html[data-theme="dark"] .bible-menu-card.is-krv {
+  border-color: #4A3B2C;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-krv:focus-visible {
+  outline-color: #C89B63;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-werye {
+  border-color: #2B4E3C;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-werye:focus-visible {
+  outline-color: #46B07D;
+}
+
+.bible-menu-media {
+  position: relative;
+  width: 100%;
+  height: 132px;
+  overflow: hidden;
+  background-color: var(--bg-surface-soft);
+}
+
+.bible-menu-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to top,
+    rgba(24, 19, 14, 0.44) 0%,
+    rgba(24, 19, 14, 0.12) 48%,
+    rgba(24, 19, 14, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bible-menu-banner-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 0.35s ease;
+}
+
+.bible-menu-card:hover .bible-menu-banner-img {
+  transform: scale(1.03);
+}
+
+html[data-theme="dark"] .bible-menu-banner-img {
+  filter: brightness(0.86) contrast(1.04);
+}
+
+.bible-menu-media-badges {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.bible-menu-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16);
+}
+
+.bible-menu-pill.is-krv {
+  background-color: #FFF8EE;
+  color: #6F4518;
+  border: 1px solid rgba(111, 69, 24, 0.16);
+}
+
+html[data-theme="dark"] .bible-menu-pill.is-krv {
+  background-color: #3A2D20;
+  color: #F0CCA0;
+  border-color: rgba(240, 204, 160, 0.22);
+}
+
+.bible-menu-pill.is-werye {
+  background-color: #EAF8F0;
+  color: #145C39;
+  border: 1px solid rgba(20, 92, 57, 0.16);
+}
+
+html[data-theme="dark"] .bible-menu-pill.is-werye {
+  background-color: #183828;
+  color: #8BE3B6;
+  border-color: rgba(139, 227, 182, 0.22);
+}
+
+.bible-menu-pill.is-werye.is-closed {
+  background-color: #F3EFE9;
+  color: #5C5349;
+  border-color: rgba(92, 83, 73, 0.16);
+}
+
+html[data-theme="dark"] .bible-menu-pill.is-werye.is-closed {
+  background-color: #2E2924;
+  color: #C7BEB3;
+  border-color: rgba(199, 190, 179, 0.2);
+}
+
+.bible-menu-pill.is-subtle {
+  background-color: rgba(255, 255, 255, 0.92);
+  color: #3A322B;
+  border: 1px solid rgba(43, 37, 32, 0.1);
+}
+
+html[data-theme="dark"] .bible-menu-pill.is-subtle {
+  background-color: rgba(24, 21, 18, 0.86);
+  color: #EAE2D6;
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+.bible-menu-body {
+  padding: 16px 18px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.bible-menu-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.bible-menu-subtitle {
+  margin: 0;
+  font-size: var(--fs-note);
+  line-height: 1.5;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.bible-menu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.bible-menu-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
+}
+
+.bible-menu-card.is-krv .bible-menu-chip {
+  background-color: #F7EFE2;
+  color: #6F4518;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-krv .bible-menu-chip {
+  background-color: rgba(215, 176, 126, 0.16);
+  color: #F0CCA0;
+}
+
+.bible-menu-card.is-werye .bible-menu-chip {
+  background-color: #ECF6F0;
+  color: #145C39;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-chip {
+  background-color: rgba(82, 183, 136, 0.16);
+  color: #8BE3B6;
+}
+
+.bible-menu-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 46px;
+  margin-top: 4px;
+  padding: 11px 16px;
+  border-radius: 13px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  transition: filter 0.15s ease;
+}
+
+.bible-menu-card.is-krv .bible-menu-cta {
+  background-color: #7A5229;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-krv .bible-menu-cta {
+  background-color: #C89B63;
+  color: #1B140C;
+}
+
+.bible-menu-card.is-werye .bible-menu-cta {
+  background-color: #1F7A4D;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-cta {
+  background-color: #46B07D;
+  color: #0E1F16;
+}
+
+.bible-menu-card:hover .bible-menu-cta {
+  filter: brightness(1.05);
+}
+
+/* 2단계 상세 화면 상단 복귀 바 */
+.bible-subview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.bible-back-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border);
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: var(--shadow-card);
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.bible-back-btn:hover {
+  border-color: #2D8659;
+  color: #1F6F49;
+}
+
+.bible-back-btn:active {
+  transform: scale(0.98);
+}
+
+html[data-theme="dark"] .bible-back-btn:hover {
+  border-color: #52B788;
+  color: #88E0B4;
+}
+
+.bible-subview-label {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* WE례교회 성경읽기 스택 & 상단 시편 119:105 배너 */
+.werye-programs-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.paper-card.werye-verse-banner {
+  background: linear-gradient(145deg, #1D563B 0%, #15402C 100%);
+  border: 1.5px solid #16442F;
+  color: #F4F9F6;
+  padding: 20px 18px;
+  box-shadow: 0 8px 22px rgba(21, 64, 44, 0.18);
+}
+
+.werye-banner-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.werye-banner-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #B7E4CE;
+}
+
+.werye-official-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: #FFFFFF;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease;
+}
+
+.werye-official-link:hover {
+  background-color: rgba(255, 255, 255, 0.24);
+}
+
+.werye-banner-quote {
+  margin: 0;
+  font-size: var(--fs-verse);
+  font-weight: 700;
+  line-height: 1.55;
+  letter-spacing: -0.015em;
+  color: #FFFFFF;
+  word-break: keep-all;
+}
+
+.werye-banner-ref {
+  margin: 8px 0 0;
+  font-size: var(--fs-ref);
+  font-weight: 600;
+  color: #C4E7D5;
+}
+
+html[data-theme="dark"] .paper-card.werye-verse-banner {
+  background: linear-gradient(145deg, #1B3B2B 0%, #132B1F 100%);
+  border-color: #2E5B44;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+}
+
+/* WE례교회 4개 프로그램 카드 (상태 기반 색상 통일: 신청 중=초록 / 미신청=짙은 주황) */
+.paper-card.werye-program-card {
+  position: relative;
+  border-top: 4px solid #2D8659;
+  padding: 18px 17px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.paper-card.werye-program-card.is-status-open {
+  border-top: 4px solid #2D8659;
+}
+
+.paper-card.werye-program-card.is-status-closed {
+  border-top: 4px solid #C86D1F;
+}
+
+html[data-theme="dark"] .paper-card.werye-program-card.is-status-open {
+  border-top-color: #52B788;
+}
+
+html[data-theme="dark"] .paper-card.werye-program-card.is-status-closed {
+  border-top-color: #E08E45;
+}
+
+.werye-card-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+
+.werye-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.werye-status-badge.is-open {
+  background-color: #E3F5EB;
+  color: #1A6641;
+  border: 1px solid #B6E1CA;
+}
+
+.werye-status-badge.is-closed {
+  background-color: rgba(200, 109, 31, 0.14);
+  color: #A8530E;
+  border: 1px solid rgba(200, 109, 31, 0.34);
+}
+
+.werye-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: #20935B;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .werye-status-badge.is-open {
+  background-color: rgba(66, 179, 124, 0.18);
+  color: #88E0B4;
+  border-color: rgba(82, 183, 136, 0.38);
+}
+
+html[data-theme="dark"] .werye-status-dot {
+  background-color: #5CE09E;
+}
+
+html[data-theme="dark"] .werye-status-badge.is-closed {
+  background-color: rgba(224, 142, 69, 0.18);
+  color: #F3B37A;
+  border-color: rgba(224, 142, 69, 0.42);
+}
+
+.werye-channel-text {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.werye-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.werye-program-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.werye-program-subline {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: #1F7A4D;
+  word-break: keep-all;
+}
+
+html[data-theme="dark"] .werye-program-subline {
+  color: #7ED6A6;
+}
+
+.werye-program-desc {
+  margin: 2px 0 0;
+  font-size: var(--fs-body);
+  line-height: var(--lh-body);
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+.werye-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.werye-apply-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
+  border-radius: 12px;
+  background-color: #1F7A4D;
+  color: #FFFFFF;
+  font-size: 0.96rem;
+  font-weight: 800;
+  text-decoration: none;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(31, 122, 77, 0.2);
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.werye-apply-btn:hover {
+  filter: brightness(1.06);
+}
+
+.werye-apply-btn:active {
+  transform: scale(0.99);
+}
+
+.werye-btn-arrow {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+html[data-theme="dark"] .werye-apply-btn {
+  background-color: #46B07D;
+  color: #0E1F16;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28);
+}
+
+.werye-info-link-row {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.werye-info-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 6px;
+  color: var(--text-muted);
+  font-size: 0.84rem;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.werye-info-link:hover {
+  color: var(--accent);
+}
+
+.werye-closed-box {
+  padding: 13px 14px;
+  border-radius: 12px;
+  background-color: rgba(200, 109, 31, 0.08);
+  border: 1px dashed rgba(200, 109, 31, 0.45);
+  text-align: center;
+}
+
+.werye-closed-title {
+  display: block;
+  font-size: 0.9rem;
+  font-weight: 800;
+  color: #A8530E;
+  margin-bottom: 4px;
+}
+
+.werye-closed-msg {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: #7D4A1F;
+  word-break: keep-all;
+}
+
+html[data-theme="dark"] .werye-closed-box {
+  background-color: rgba(224, 142, 69, 0.12);
+  border-color: rgba(224, 142, 69, 0.45);
+}
+
+html[data-theme="dark"] .werye-closed-title {
+  color: #F3B37A;
+}
+
+html[data-theme="dark"] .werye-closed-msg {
+  color: #DFC2A7;
+}

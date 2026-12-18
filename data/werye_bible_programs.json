@@ -1,0 +1,62 @@
+{
+  "official_url": "https://weryechurch.org/55",
+  "verse": {
+    "text": "주의 말씀은 내 발에 등이요 내 길에 빛이니이다",
+    "reference": "시편 119:105"
+  },
+  "programs": [
+    {
+      "id": "rtb-ot",
+      "title": "READING THE BIBLE",
+      "subtitle": "구약",
+      "description": "하루에 한 장씩 구약성경을 소리 내어 읽고 녹음하며, 매일 하나님의 말씀을 가까이하는 습관을 기릅니다.",
+      "channel": "네이버 밴드",
+      "current_book": "",
+      "is_open": false,
+      "status_label": "신청 기간 아님",
+      "closed_message": "현재 구약 신청 중이 아닙니다. 다음 개설 시 안내됩니다.",
+      "apply_url": "",
+      "info_url": "https://weryechurch.org/57",
+      "accent": "amber"
+    },
+    {
+      "id": "rtb-nt",
+      "title": "READING THE BIBLE",
+      "subtitle": "신약",
+      "description": "하루에 한 장씩 신약성경을 소리 내어 읽고 녹음하며, 매일 하나님의 말씀을 가까이하는 습관을 기릅니다.",
+      "channel": "네이버 밴드",
+      "current_book": "고린도전후서",
+      "is_open": true,
+      "status_label": "신청 중 · 고린도전후서",
+      "apply_url": "https://forms.gle/y4LJndiragjGD5519",
+      "info_url": "https://weryechurch.org/57",
+      "accent": "emerald"
+    },
+    {
+      "id": "everyday",
+      "title": "EVERYDAY BIBLE",
+      "subtitle": "월~토 · 하루 3~4장",
+      "description": "월요일부터 토요일까지 하루에 3~4장씩 성경을 읽으며, 1년 동안 신구약 성경 전체를 통독하는 것을 목표로 합니다.",
+      "channel": "네이버 밴드",
+      "current_book": "신구약 전체 1년 통독",
+      "is_open": true,
+      "status_label": "신청 중",
+      "apply_url": "https://docs.google.com/forms/d/e/1FAIpQLSdzbh98SEf4H1j9MxQRhoNx3dFXWzX_B0FRs_4XCOGlYxbdng/viewform?usp=header",
+      "info_url": "https://weryechurch.org/56",
+      "accent": "forest"
+    },
+    {
+      "id": "90days",
+      "title": "90일 성경읽기",
+      "subtitle": "봄·가을 학기 개설",
+      "description": "봄 학기와 가을 학기에 각각 1회씩 개설되며, 90일 동안 매일 정해진 분량의 성경을 읽고 신구약 성경 전체를 통독하며 말씀의 큰 흐름을 이해하는 것을 목표로 합니다.",
+      "channel": "네이버 밴드",
+      "current_book": "하반기 90일 성경읽기",
+      "is_open": true,
+      "status_label": "신청 중",
+      "apply_url": "https://docs.google.com/forms/d/e/1FAIpQLSd5v2xbPLIR6F2DK2AtN4cN51KdwqvnE-1Z9ul1RUf5zQiq_A/viewform?usp=dialog",
+      "info_url": "https://weryechurch.org/58",
+      "accent": "coral"
+    }
+  ]
+}

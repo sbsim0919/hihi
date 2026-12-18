@@ -1,4 +1,4 @@
-const CACHE_NAME = "werye-qt-v24";
+const CACHE_NAME = "werye-qt-v28";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -8,8 +8,11 @@ const CORE_ASSETS = [
   "./assets/werye-logo-dark.png",
   "./assets/icon-192.png",
   "./assets/icon-512.png",
+  "./assets/bible-hero-krv.jpg",
+  "./assets/bible-hero-werye.jpg",
   "./data/qt_data.json",
   "./data/reading_plan_365.json",
+  "./data/werye_bible_programs.json",
   "./data/bible/books_meta.json",
   "./js/storage.js",
   "./js/utils.js",

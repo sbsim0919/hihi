@@ -15,6 +15,11 @@ const SCOPE_LABELS = {
   psalms_proverbs: "시편·잠언"
 };
 
+function safeExternalUrl(url) {
+  const s = String(url || "").trim();
+  return /^https?:\/\//i.test(s) ? s : "";
+}
+
 export function createBibleModule(state) {
   const bibleProgressCount = document.getElementById("bibleProgressCount");
   const bibleProgressPct = document.getElementById("bibleProgressPct");
@@ -46,6 +51,15 @@ export function createBibleModule(state) {
   const bibleBookSelect = document.getElementById("bibleBookSelect");
   const bibleChapSelect = document.getElementById("bibleChapSelect");
   const bibleContentArea = document.getElementById("bibleContentArea");
+  const bibleMenuSection = document.getElementById("bibleMenuSection");
+  const heroBibleKrvBtn = document.getElementById("heroBibleKrvBtn");
+  const heroBibleWeryeBtn = document.getElementById("heroBibleWeryeBtn");
+  const heroKrvMeta = document.getElementById("heroKrvMeta");
+  const heroWeryeMeta = document.getElementById("heroWeryeMeta");
+  const bibleKrvSection = document.getElementById("bibleKrvSection");
+  const bibleWeryeSection = document.getElementById("bibleWeryeSection");
+  const bibleBackBtns = document.querySelectorAll("[data-bible-back]");
+  const weryeProgramsRoot = document.getElementById("weryeProgramsRoot");
 
   const bookCache = new Map();
   const customPlanDaysCache = new Map();
@@ -53,6 +67,9 @@ export function createBibleModule(state) {
   let metaPromise = null;
   let renderSeq = 0;
   let userEditedPlanTitle = false;
+  let bibleSubView = "menu";
+  let weryeProgramsData = null;
+  let weryeProgramsPromise = null;
 
   function getScopeChapters(scope) {
     if (!state.bibleMeta.length) return [];
@@ -183,7 +200,9 @@ export function createBibleModule(state) {
     const total = planInfo.days.length || 1;
     const done = planInfo.doneSet.size;
     const pct = ((done / total) * 100).toFixed(1);
-    if (bibleProgressCount) bibleProgressCount.textContent = `${done} / ${total}일 완료`;
+    const summaryText = `${done} / ${total}일 완료`;
+    if (bibleProgressCount) bibleProgressCount.textContent = summaryText;
+    if (heroKrvMeta) heroKrvMeta.textContent = `진행 중 · ${done} / ${total}일`;
     if (bibleProgressPct) bibleProgressPct.textContent = `${pct}%`;
     bibleProgressFill.style.width = `${Math.min(100, (done / total) * 100)}%`;
     if (bibleResetBtn) {
@@ -426,7 +445,183 @@ export function createBibleModule(state) {
     }
   }
 
+  function renderWeryePrograms(data) {
+    if (!weryeProgramsRoot) return;
+    const programs = Array.isArray(data && data.programs) ? data.programs : [];
+    const openCount = programs.filter((p) => Boolean(p && p.is_open)).length;
+    if (heroWeryeMeta) {
+      heroWeryeMeta.textContent = openCount > 0 ? `● ${openCount}개 과정 신청 중` : "신청 기간 안내";
+      heroWeryeMeta.classList.toggle("is-open", openCount > 0);
+      heroWeryeMeta.classList.toggle("is-closed", openCount === 0);
+    }
+
+    const officialUrl = safeExternalUrl(data && data.official_url) || "https://weryechurch.org/55";
+    const verseText = (data && data.verse && data.verse.text) || "주의 말씀은 내 발에 등이요 내 길에 빛이니이다";
+    const verseRef = (data && data.verse && data.verse.reference) || "시편 119:105";
+
+    const cardsHtml = programs
+      .map((p) => {
+        const isOpen = Boolean(p.is_open);
+        const statusClass = isOpen ? "is-status-open" : "is-status-closed";
+        const applyUrl = safeExternalUrl(p.apply_url);
+        const infoUrl = safeExternalUrl(p.info_url);
+        const closedMsg = p.closed_message || "다음 개설 시 안내됩니다.";
+        const currentBook = String(p.current_book || "").trim();
+
+        const isRtb = p.id === "rtb-ot" || p.id === "rtb-nt";
+        const displayTitle = isRtb && p.subtitle ? `${p.title} · ${p.subtitle}` : (p.title || "");
+        let displaySubline = "";
+        if (isOpen) {
+          if (isRtb && currentBook) {
+            displaySubline = `진행 본문: ${currentBook}`;
+          } else if (p.id === "everyday" && p.subtitle) {
+            displaySubline = p.subtitle;
+          } else if (currentBook) {
+            displaySubline = currentBook;
+          } else if (p.subtitle) {
+            displaySubline = p.subtitle;
+          }
+        }
+
+        const actionHtml = isOpen && applyUrl
+          ? `
+            <div class="werye-card-actions">
+              <a href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" class="werye-apply-btn">
+                <span>참여 신청하기 (구글 폼)</span>
+                <span class="werye-btn-arrow" aria-hidden="true">↗</span>
+              </a>
+              ${infoUrl ? `
+                <div class="werye-info-link-row">
+                  <a href="${escapeHtml(infoUrl)}" target="_blank" rel="noopener noreferrer" class="werye-info-link">안내 보기 ↗</a>
+                </div>
+              ` : ""}
+            </div>
+          `
+          : `
+            <div class="werye-card-actions">
+              <div class="werye-closed-box" role="status">
+                <strong class="werye-closed-title">현재 신청 중이 아닙니다</strong>
+                <p class="werye-closed-msg">${escapeHtml(closedMsg)}</p>
+              </div>
+              ${infoUrl ? `
+                <div class="werye-info-link-row">
+                  <a href="${escapeHtml(infoUrl)}" target="_blank" rel="noopener noreferrer" class="werye-info-link">안내 보기 ↗</a>
+                </div>
+              ` : ""}
+            </div>
+          `;
+
+        return `
+          <article class="paper-card werye-program-card ${statusClass}">
+            <div class="werye-card-meta-row">
+              <span class="werye-status-badge ${isOpen ? "is-open" : "is-closed"}">
+                ${isOpen ? '<span class="werye-status-dot" aria-hidden="true"></span><span>신청 중</span>' : "<span>신청 기간 아님</span>"}
+              </span>
+              ${p.channel ? `<span class="werye-channel-text">${escapeHtml(p.channel)}</span>` : ""}
+            </div>
+
+            <div class="werye-card-body">
+              <h3 class="werye-program-title">${escapeHtml(displayTitle)}</h3>
+              ${displaySubline ? `<p class="werye-program-subline">${escapeHtml(displaySubline)}</p>` : ""}
+              <p class="werye-program-desc">${escapeHtml(p.description || "")}</p>
+            </div>
+
+            ${actionHtml}
+          </article>
+        `;
+      })
+      .join("");
+
+    weryeProgramsRoot.innerHTML = `
+      <article class="paper-card werye-verse-banner">
+        <div class="werye-banner-top">
+          <span class="werye-banner-eyebrow">WE례교회 성경읽기</span>
+          <a href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer" class="werye-official-link">위례교회 공식 안내 ↗</a>
+        </div>
+        <blockquote class="werye-banner-quote">“${escapeHtml(verseText)}”</blockquote>
+        <p class="werye-banner-ref">${escapeHtml(verseRef)}</p>
+      </article>
+      ${cardsHtml}
+    `;
+  }
+
+  async function ensureWeryeProgramsLoaded() {
+    if (weryeProgramsData) {
+      renderWeryePrograms(weryeProgramsData);
+      return;
+    }
+    if (weryeProgramsPromise) {
+      await weryeProgramsPromise;
+      return;
+    }
+
+    weryeProgramsPromise = (async () => {
+      try {
+        const res = await fetch("data/werye_bible_programs.json?v=26");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        weryeProgramsData = json;
+        renderWeryePrograms(weryeProgramsData);
+      } catch {
+        if (weryeProgramsRoot) {
+          weryeProgramsRoot.innerHTML = `
+            <div class="paper-card">
+              <p class="card-eyebrow">안내</p>
+              <p class="card-body">위례교회 성경읽기 프로그램 정보를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.</p>
+            </div>
+          `;
+        }
+      } finally {
+        weryeProgramsPromise = null;
+      }
+    })();
+
+    await weryeProgramsPromise;
+  }
+
+  function setBibleSubView(nextView, { scrollTop = true } = {}) {
+    const safeView = nextView === "krv" || nextView === "werye" ? nextView : "menu";
+    bibleSubView = safeView;
+
+    if (bibleMenuSection) bibleMenuSection.hidden = safeView !== "menu";
+    if (bibleKrvSection) bibleKrvSection.hidden = safeView !== "krv";
+    if (bibleWeryeSection) bibleWeryeSection.hidden = safeView !== "werye";
+
+    if (safeView === "werye") {
+      ensureWeryeProgramsLoaded();
+    } else if (safeView === "krv") {
+      ensureBibleLoaded();
+    }
+
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function showBibleMenu() {
+    setBibleSubView("menu", { scrollTop: true });
+  }
+
+  if (heroBibleKrvBtn) {
+    heroBibleKrvBtn.addEventListener("click", () => {
+      setBibleSubView("krv");
+    });
+  }
+
+  if (heroBibleWeryeBtn) {
+    heroBibleWeryeBtn.addEventListener("click", () => {
+      setBibleSubView("werye");
+    });
+  }
+
+  bibleBackBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setBibleSubView("menu");
+    });
+  });
+
   async function ensureBibleLoaded() {
+    ensureWeryeProgramsLoaded();
     if (metaLoaded) {
       renderBibleTab();
       return;
@@ -724,6 +919,7 @@ export function createBibleModule(state) {
     const bookName = match[1];
     const chapNum = Number(match[2]) || 1;
 
+    setBibleSubView("krv", { scrollTop: false });
     await ensureBibleLoaded();
     const meta = state.bibleMeta.find((b) => b.name === bookName);
     if (!meta) return;
@@ -741,6 +937,7 @@ export function createBibleModule(state) {
     ensureBibleLoaded,
     renderBibleTab,
     populateBibleSelectors,
-    openPassageRef
+    openPassageRef,
+    showBibleMenu
   };
 }

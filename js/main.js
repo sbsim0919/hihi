@@ -9,7 +9,7 @@ import {
 } from "./storage.js";
 import { createQtModule } from "./qt.js?v=24";
 import { createNotesModule } from "./notes.js?v=23";
-import { createBibleModule } from "./bible.js?v=24";
+import { createBibleModule } from "./bible.js?v=26";
 import { createAuthModule } from "./auth.js";
 import { createDarakbangModule } from "./darakbang.js?v=22";
 import { fetchUserAllData } from "./supabaseSync.js?v=22";
@@ -166,7 +166,11 @@ themeToggleBtn.addEventListener("click", () => {
 
 navTabs.forEach((tab) => {
   tab.addEventListener("click", () => {
-    applyTab(tab.dataset.tab);
+    const targetTab = tab.dataset.tab;
+    applyTab(targetTab);
+    if (targetTab === "bible") {
+      bibleModule.showBibleMenu();
+    }
   });
 });
 
