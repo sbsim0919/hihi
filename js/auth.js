@@ -4,10 +4,11 @@ import {
   signInWithEmail,
   signUpWithEmail,
   signOutUser,
-  translateAuthError
-} from "./supabaseSync.js";
-import { STORAGE_KEYS, readStorage, writeStorage } from "./storage.js";
-import { showToast } from "./utils.js";
+  translateAuthError,
+  disablePushSubscriptionInDb
+} from "./supabaseSync.js?v=32";
+import { STORAGE_KEYS, writeStorage } from "./storage.js?v=32";
+import { showToast } from "./utils.js?v=32";
 
 export function createAuthModule(state, callbacks) {
   const authOverlay = document.getElementById("authScreenOverlay");
@@ -21,9 +22,6 @@ export function createAuthModule(state, callbacks) {
   const authErrorBox = document.getElementById("authErrorBox");
   const authSubmitBtn = document.getElementById("authSubmitBtn");
   const guestContinueBtn = document.getElementById("guestContinueBtn");
-
-  const accountBarText = document.getElementById("accountBarText");
-  const accountActionBtn = document.getElementById("accountActionBtn");
 
   let authMode = "login"; // "login" | "signup"
 
@@ -69,17 +67,33 @@ export function createAuthModule(state, callbacks) {
   }
 
   function updateAccountBar() {
-    if (!accountBarText || !accountActionBtn) return;
-    if (state.currentUser) {
-      const name = getUserDisplayName(state.currentUser);
-      accountBarText.innerHTML = `<strong>${name}님</strong> · 개인 묵상 동기화 중`;
-      accountActionBtn.textContent = "로그아웃";
-      accountActionBtn.classList.remove("is-login");
-    } else {
-      accountBarText.innerHTML = `둘러보기 모드 · 로그인하면 기기 간 자동 저장`;
-      accountActionBtn.textContent = "로그인";
-      accountActionBtn.classList.add("is-login");
+    if (callbacks && typeof callbacks.onAuthStateChanged === "function") {
+      callbacks.onAuthStateChanged();
     }
+  }
+
+  async function signOut() {
+    const prevUserId = state.currentUser && state.currentUser.id;
+    if (prevUserId) {
+      try {
+        if ("serviceWorker" in navigator && "PushManager" in window) {
+          const reg = await navigator.serviceWorker.getRegistration();
+          const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+          if (sub && sub.endpoint) {
+            await disablePushSubscriptionInDb(prevUserId, sub.endpoint);
+          }
+        }
+      } catch {
+        // 푸시 구독 비활성화 실패 시에도 로그아웃 정상 진행
+      }
+    }
+    await signOutUser();
+    state.currentUser = null;
+    writeStorage(STORAGE_KEYS.guestMode, "0");
+    updateAccountBar();
+    if (callbacks && callbacks.onSignedOut) callbacks.onSignedOut();
+    showToast("로그아웃되었습니다.");
+    openAuthOverlay("login");
   }
 
   if (authTabLoginBtn) {
@@ -94,22 +108,6 @@ export function createAuthModule(state, callbacks) {
       writeStorage(STORAGE_KEYS.guestMode, "1");
       closeAuthOverlay();
       updateAccountBar();
-    });
-  }
-
-  if (accountActionBtn) {
-    accountActionBtn.addEventListener("click", async () => {
-      if (state.currentUser) {
-        await signOutUser();
-        state.currentUser = null;
-        writeStorage(STORAGE_KEYS.guestMode, "0");
-        updateAccountBar();
-        if (callbacks.onSignedOut) callbacks.onSignedOut();
-        showToast("로그아웃되었습니다.");
-        openAuthOverlay("login");
-      } else {
-        openAuthOverlay("login");
-      }
     });
   }
 
@@ -212,6 +210,7 @@ export function createAuthModule(state, callbacks) {
     initAuth,
     openAuthOverlay,
     closeAuthOverlay,
-    updateAccountBar
+    updateAccountBar,
+    signOut
   };
 }

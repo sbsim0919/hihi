@@ -1,11 +1,11 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js";
-import { getRecord, updateRecord } from "./storage.js";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=32";
+import { getRecord, updateRecord } from "./storage.js?v=32";
 import {
   scheduleQtUpsert,
   getUserDisplayName,
   upsertDarakbangQtPost,
   deleteDarakbangQtPost
-} from "./supabaseSync.js?v=22";
+} from "./supabaseSync.js?v=32";
 
 export function createQtModule(state, onOpenPassage) {
   const prevDateBtn = document.getElementById("prevDateBtn");

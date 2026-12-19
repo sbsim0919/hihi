@@ -1,4 +1,4 @@
-const CACHE_NAME = "werye-qt-v31";
+const CACHE_NAME = "werye-qt-v32";
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -17,6 +17,7 @@ const CORE_ASSETS = [
   "./js/storage.js",
   "./js/utils.js",
   "./js/supabaseConfig.js",
+  "./js/pushConfig.js",
   "./js/supabaseSync.js",
   "./js/auth.js",
   "./js/qt.js",
@@ -79,6 +80,51 @@ self.addEventListener("fetch", (event) => {
       }).catch(() => cached);
 
       return cached || fetchPromise;
+    })
+  );
+});
+
+self.addEventListener("push", (event) => {
+  let payload = {};
+  if (event.data) {
+    try {
+      payload = event.data.json();
+    } catch {
+      payload = { body: event.data.text() };
+    }
+  }
+
+  const title = payload.title || "위례교회 한구절 묵상";
+  const body = payload.body || "오늘의 한구절 말씀을 함께 묵상해 보세요 🌱";
+  const tag = payload.tag || "werye-qt-daily";
+  const url = (payload.data && payload.data.url) || payload.url || "./";
+
+  event.waitUntil(
+    self.registration.showNotification(title, {
+      body,
+      icon: "./assets/icon-192.png",
+      badge: "./assets/icon-192.png",
+      tag,
+      data: { url }
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const targetUrl = (event.notification.data && event.notification.data.url) || "./";
+
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((clientList) => {
+      for (const client of clientList) {
+        if ("focus" in client) {
+          return client.focus();
+        }
+      }
+      if (self.clients.openWindow) {
+        return self.clients.openWindow(targetUrl);
+      }
+      return undefined;
     })
   );
 });

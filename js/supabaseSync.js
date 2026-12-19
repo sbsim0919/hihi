@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js";
-import { showToast } from "./utils.js";
+import { SUPABASE_URL, SUPABASE_ANON_KEY } from "./supabaseConfig.js?v=32";
+import { showToast } from "./utils.js?v=32";
 
 let supabaseClient = null;
 let initPromise = null;
@@ -605,4 +605,98 @@ export async function deletePostComment(commentId) {
   if (!sb || !commentId) return false;
   const { error } = await sb.from("post_comments").delete().eq("id", commentId);
   return !error;
+}
+
+/* ==========================================================================
+   사용자 맞춤 한구절 묵상 Web Push 알림 구독 API
+   ========================================================================== */
+
+export async function upsertPushSubscriptionInDb(
+  userId,
+  { endpoint, p256dh, authKey, reminderTime = "06:00", isEnabled = true }
+) {
+  if (!userId || !endpoint || !p256dh || !authKey) return false;
+  const sb = await getSupabase();
+  if (!sb) return false;
+
+  const { error } = await sb.from("push_subscriptions").upsert(
+    {
+      user_id: userId,
+      endpoint: String(endpoint),
+      p256dh: String(p256dh),
+      auth_key: String(authKey),
+      reminder_time: String(reminderTime || "06:00"),
+      timezone: "Asia/Seoul",
+      is_enabled: Boolean(isEnabled),
+      updated_at: new Date().toISOString()
+    },
+    { onConflict: "user_id,endpoint" }
+  );
+  return !error;
+}
+
+export async function updateReminderTimeInDb(userId, { reminderTime, isEnabled }) {
+  if (!userId) return false;
+  const sb = await getSupabase();
+  if (!sb) return false;
+
+  const patch = {
+    updated_at: new Date().toISOString()
+  };
+  if (typeof reminderTime === "string" && /^\d{2}:\d{2}$/.test(reminderTime)) {
+    patch.reminder_time = reminderTime;
+  }
+  if (typeof isEnabled === "boolean") {
+    patch.is_enabled = isEnabled;
+  }
+
+  const { error } = await sb
+    .from("push_subscriptions")
+    .update(patch)
+    .eq("user_id", userId);
+  return !error;
+}
+
+export async function disablePushSubscriptionInDb(userId, endpoint) {
+  if (!userId) return false;
+  const sb = await getSupabase();
+  if (!sb) return false;
+
+  let query = sb
+    .from("push_subscriptions")
+    .update({
+      is_enabled: false,
+      updated_at: new Date().toISOString()
+    })
+    .eq("user_id", userId);
+
+  if (endpoint) {
+    query = query.eq("endpoint", String(endpoint));
+  }
+
+  const { error } = await query;
+  return !error;
+}
+
+export async function fetchUserReminderSetting(userId) {
+  if (!userId) return null;
+  const sb = await getSupabase();
+  if (!sb) return null;
+
+  const { data, error } = await sb
+    .from("push_subscriptions")
+    .select("reminder_time, is_enabled")
+    .eq("user_id", userId)
+    .order("updated_at", { ascending: false })
+    .limit(1)
+    .maybeSingle();
+
+  if (error || !data) return null;
+  return {
+    enabled: Boolean(data.is_enabled),
+    time:
+      typeof data.reminder_time === "string" && /^\d{2}:\d{2}$/.test(data.reminder_time)
+        ? data.reminder_time
+        : "06:00"
+  };
 }

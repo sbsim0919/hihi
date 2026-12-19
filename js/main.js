@@ -1,4 +1,4 @@
-import { getTodayLocalIso } from "./utils.js";
+import { getTodayLocalIso } from "./utils.js?v=32";
 import {
   STORAGE_KEYS,
   readStorage,
@@ -6,14 +6,16 @@ import {
   loadAllRecords,
   loadBibleDoneSet,
   loadCustomPlans,
-  loadWeryeProgress
-} from "./storage.js?v=31";
-import { createQtModule } from "./qt.js?v=24";
-import { createNotesModule } from "./notes.js?v=31";
-import { createBibleModule } from "./bible.js?v=31";
-import { createAuthModule } from "./auth.js";
-import { createDarakbangModule } from "./darakbang.js?v=22";
-import { fetchUserAllData } from "./supabaseSync.js?v=31";
+  loadWeryeProgress,
+  loadQtReminder,
+  saveQtReminder
+} from "./storage.js?v=32";
+import { createQtModule } from "./qt.js?v=32";
+import { createNotesModule } from "./notes.js?v=32";
+import { createBibleModule } from "./bible.js?v=32";
+import { createAuthModule } from "./auth.js?v=32";
+import { createDarakbangModule } from "./darakbang.js?v=32";
+import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=32";
 
 const VALID_THEMES = ["light", "dark"];
 const VALID_FONT_SIZES = ["sm", "md", "ml", "lg", "xl"];
@@ -50,6 +52,7 @@ const state = {
   bibleDoneSet: loadBibleDoneSet(),
   customPlans: loadCustomPlans(),
   weryeProgress: loadWeryeProgress(),
+  qtReminder: loadQtReminder(),
   activePlanId: readStorage(STORAGE_KEYS.activePlanId, "default-365"),
   bibleMode: "plan",
   currentPlanDay: 1,
@@ -84,7 +87,17 @@ const notesModule = createNotesModule(
       bibleModule.openWeryeView();
     },
     getWeryePrograms: () => bibleModule.getWeryePrograms(),
-    ensureWeryeProgramsLoaded: () => bibleModule.ensureWeryeProgramsLoaded()
+    ensureWeryeProgramsLoaded: () => bibleModule.ensureWeryeProgramsLoaded(),
+    onOpenAuth(mode = "login") {
+      authModule.openAuthOverlay(mode);
+    },
+    onSignOut() {
+      authModule.signOut();
+    },
+    onOpenDarakbang() {
+      applyTab("darakbang");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 );
 
@@ -275,29 +288,42 @@ const darakbangModule = createDarakbangModule(state, {
   },
   onDarakbangChanged() {
     qtModule.renderCurrentQt();
+    notesModule.renderNotesTab();
   }
 });
 
 const authModule = createAuthModule(state, {
+  onAuthStateChanged() {
+    notesModule.renderNotesTab();
+  },
   async onSignedIn(user) {
-    const cloudData = await fetchUserAllData(user.id);
+    const [cloudData, serverReminder] = await Promise.all([
+      fetchUserAllData(user.id),
+      fetchUserReminderSetting(user.id)
+    ]);
     if (cloudData && !cloudData.error) {
       state.qtRecords = cloudData.qtRecords;
       state.bibleDoneSet = cloudData.defaultDoneSet;
       state.customPlans = cloudData.customPlans;
       state.weryeProgress = cloudData.weryeProgress || {};
       qtModule.renderCurrentQt();
-      notesModule.renderNotesTab();
       bibleModule.populateBibleSelectors();
       bibleModule.renderBibleTab();
     }
+    if (serverReminder) {
+      state.qtReminder = serverReminder;
+      saveQtReminder(serverReminder);
+    }
+    notesModule.renderNotesTab();
     await darakbangModule.loadUserDarakbang();
+    notesModule.renderNotesTab();
   },
   onSignedOut() {
     state.qtRecords = loadAllRecords();
     state.bibleDoneSet = loadBibleDoneSet();
     state.customPlans = loadCustomPlans();
     state.weryeProgress = loadWeryeProgress();
+    state.qtReminder = loadQtReminder();
     state.darakbang = null;
     state.sharedQtDates = new Set();
     qtModule.renderCurrentQt();

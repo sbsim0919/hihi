@@ -1,14 +1,19 @@
-import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js";
+import { escapeHtml, formatKoreanDate, getTodayLocalIso, showToast, calcStreakDays } from "./utils.js?v=32";
 import {
   getRecord,
   hasAnyRecordActivity,
   persistRecords,
-  saveWeryeProgress
-} from "./storage.js?v=31";
+  saveWeryeProgress,
+  saveQtReminder
+} from "./storage.js?v=32";
 import {
   deleteQtRecordFromDb,
-  upsertWeryeProgressInDb
-} from "./supabaseSync.js?v=31";
+  upsertWeryeProgressInDb,
+  getUserDisplayName,
+  upsertPushSubscriptionInDb,
+  updateReminderTimeInDb
+} from "./supabaseSync.js?v=32";
+import { VAPID_PUBLIC_KEY } from "./pushConfig.js?v=32";
 
 const AVAILABLE_MONTHS = ["2026-11", "2026-12"];
 
@@ -27,12 +32,89 @@ function formatShortPct(done, total) {
   return `${Math.round(pct)}%`;
 }
 
+function formatKoreanTimePadded(timeStr) {
+  const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "06:00";
+  const [hStr, mStr] = safe.split(":");
+  const h = Number(hStr);
+  const period = h < 12 ? "오전" : "오후";
+  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return `${period} ${String(h12).padStart(2, "0")}:${mStr}`;
+}
+
+function formatKoreanTimeOption(timeStr) {
+  const safe = typeof timeStr === "string" && /^\d{2}:\d{2}$/.test(timeStr) ? timeStr : "06:00";
+  const [hStr, mStr] = safe.split(":");
+  const h = Number(hStr);
+  const period = h < 12 ? "오전" : "오후";
+  const h12 = h === 0 ? 12 : h > 12 ? h - 12 : h;
+  return `${period} ${h12}:${mStr}`;
+}
+
+function buildReminderTimeOptions() {
+  const options = [];
+  for (let h = 5; h <= 23; h += 1) {
+    for (const m of [0, 30]) {
+      const val = `${String(h).padStart(2, "0")}:${String(m).padStart(2, "0")}`;
+      options.push({ value: val, label: formatKoreanTimeOption(val) });
+    }
+  }
+  return options;
+}
+
+const REMINDER_TIME_OPTIONS = buildReminderTimeOptions();
+
+function urlBase64ToUint8Array(base64String) {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; i += 1) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+function detectReminderEnv() {
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  const isInApp = /KAKAOTALK|NAVER|FBAN|FBAV|Instagram|Line/i.test(ua);
+  const isIOS =
+    /iPad|iPhone|iPod/i.test(ua) ||
+    (typeof navigator !== "undefined" &&
+      navigator.platform === "MacIntel" &&
+      navigator.maxTouchPoints > 1);
+  const isStandalone =
+    (typeof window !== "undefined" &&
+      window.matchMedia &&
+      window.matchMedia("(display-mode: standalone)").matches) ||
+    (typeof window !== "undefined" && window.navigator && window.navigator.standalone === true);
+
+  if (isInApp) {
+    return {
+      type: "inapp",
+      message: "카카오톡 안에서는 알림이 지원되지 않아요. 우측 하단 ··· → 다른 브라우저로 열기 후 켜주세요."
+    };
+  }
+  if (isIOS && !isStandalone) {
+    return {
+      type: "ios-browser",
+      message: "아이폰은 Safari 하단 공유(□↑) → '홈 화면에 추가'로 설치한 앱에서 알림을 켤 수 있어요."
+    };
+  }
+  return {
+    type: "normal",
+    message: "홈 화면에 추가해 두시면 매일 설정한 시간에 더 안정적으로 알림이 울려요."
+  };
+}
+
 export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks = {}) {
   const {
     onOpenKrvPlan = null,
     onOpenWeryePrograms = null,
     getWeryePrograms = null,
-    ensureWeryeProgramsLoaded = null
+    ensureWeryeProgramsLoaded = null,
+    onOpenAuth = null,
+    onSignOut = null,
+    onOpenDarakbang = null
   } = callbacks;
 
   const overviewTabs = document.querySelectorAll(".mynote-overview-card[data-note-section]");
@@ -42,12 +124,16 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const overviewKrvBar = document.getElementById("overviewKrvBar");
   const overviewWeryeValue = document.getElementById("overviewWeryeValue");
   const overviewWeryeSub = document.getElementById("overviewWeryeSub");
+  const overviewProfileValue = document.getElementById("overviewProfileValue");
+  const overviewProfileSub = document.getElementById("overviewProfileSub");
 
   const myNoteQtView = document.getElementById("myNoteQtView");
   const myNoteKrvView = document.getElementById("myNoteKrvView");
   const myNoteWeryeView = document.getElementById("myNoteWeryeView");
+  const myNoteProfileView = document.getElementById("myNoteProfileView");
   const myNoteKrvList = document.getElementById("myNoteKrvList");
   const myNoteWeryeList = document.getElementById("myNoteWeryeList");
+  const myNoteProfileRoot = document.getElementById("myNoteProfileRoot");
   const openWeryeGuideFromNotesBtn = document.getElementById("openWeryeGuideFromNotesBtn");
 
   const notesSummaryGrid = document.getElementById("notesSummaryGrid");
@@ -143,6 +229,19 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
         overviewWeryeSub.textContent = `오늘 ${todayDoneCount}/${joinedCount}`;
       }
     }
+
+    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
+    if (overviewProfileValue) {
+      overviewProfileValue.textContent = state.currentUser
+        ? getUserDisplayName(state.currentUser)
+        : "둘러보기";
+    }
+    if (overviewProfileSub) {
+      overviewProfileSub.textContent = reminder.enabled
+        ? `알림 ${formatKoreanTimePadded(reminder.time)}`
+        : "알림 꺼짐";
+      overviewProfileSub.classList.toggle("is-off", !reminder.enabled);
+    }
   }
 
   function applyNoteSectionVisibility() {
@@ -155,6 +254,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     if (myNoteQtView) myNoteQtView.hidden = activeNoteSection !== "qt";
     if (myNoteKrvView) myNoteKrvView.hidden = activeNoteSection !== "krv";
     if (myNoteWeryeView) myNoteWeryeView.hidden = activeNoteSection !== "werye";
+    if (myNoteProfileView) myNoteProfileView.hidden = activeNoteSection !== "profile";
   }
 
   async function handleDeleteQtRecord(dateStr) {
@@ -591,6 +691,307 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     });
   }
 
+  async function subscribeWebPush(reminderTime) {
+    if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+      return { ok: false, reason: "unsupported" };
+    }
+    try {
+      const reg = await navigator.serviceWorker.ready;
+      let sub = await reg.pushManager.getSubscription();
+      if (!sub) {
+        sub = await reg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+        });
+      }
+      const subJson = sub && typeof sub.toJSON === "function" ? sub.toJSON() : null;
+      const endpoint = subJson && subJson.endpoint;
+      const p256dh = subJson && subJson.keys && subJson.keys.p256dh;
+      const authKey = subJson && subJson.keys && subJson.keys.auth;
+      if (!endpoint || !p256dh || !authKey) {
+        return { ok: false, reason: "invalid-subscription" };
+      }
+      if (state.currentUser) {
+        const saved = await upsertPushSubscriptionInDb(state.currentUser.id, {
+          endpoint,
+          p256dh,
+          authKey,
+          reminderTime,
+          isEnabled: true
+        });
+        return { ok: saved, reason: saved ? "saved" : "db-error" };
+      }
+      return { ok: true, reason: "local-only" };
+    } catch {
+      return { ok: false, reason: "subscribe-error" };
+    }
+  }
+
+  async function handleReminderToggle(nextEnabled, toggleInputEl) {
+    const curTime = (state.qtReminder && state.qtReminder.time) || "06:00";
+    const env = detectReminderEnv();
+
+    if (!nextEnabled) {
+      state.qtReminder = { enabled: false, time: curTime };
+      saveQtReminder(state.qtReminder);
+      renderOverviewCards();
+      if (state.currentUser) {
+        await updateReminderTimeInDb(state.currentUser.id, {
+          reminderTime: curTime,
+          isEnabled: false
+        });
+      }
+      showToast("매일 묵상 알림을 껐습니다.");
+      return;
+    }
+
+    if (env.type === "inapp" || !("Notification" in window)) {
+      state.qtReminder = { enabled: true, time: curTime };
+      saveQtReminder(state.qtReminder);
+      renderOverviewCards();
+      showToast(
+        env.type === "inapp"
+          ? "인앱 브라우저에서는 알림이 제한돼요. 외부 브라우저로 열면 알림이 울려요."
+          : "이 기기에서는 웹 알림을 지원하지 않지만 설정 시간을 저장했어요."
+      );
+      return;
+    }
+
+    let permission = Notification.permission;
+    if (permission === "default") {
+      try {
+        permission = await Notification.requestPermission();
+      } catch {
+        permission = "denied";
+      }
+    }
+
+    if (permission !== "granted") {
+      state.qtReminder = { enabled: false, time: curTime };
+      saveQtReminder(state.qtReminder);
+      if (toggleInputEl) toggleInputEl.checked = false;
+      renderOverviewCards();
+      showToast("알림 권한이 차단되어 있어요. 브라우저 설정에서 알림을 허용해 주세요.");
+      return;
+    }
+
+    state.qtReminder = { enabled: true, time: curTime };
+    saveQtReminder(state.qtReminder);
+    renderOverviewCards();
+
+    if (!state.currentUser) {
+      showToast("알림 시간을 저장했어요. 로그인하시면 매일 푸시 알림을 받을 수 있어요.");
+      return;
+    }
+
+    const res = await subscribeWebPush(curTime);
+    if (res.ok) {
+      showToast(`매일 ${formatKoreanTimeOption(curTime)}에 한구절 묵상 알림을 보내드릴게요!`);
+    } else if (res.reason === "unsupported") {
+      showToast("이 브라우저는 백그라운드 푸시를 지원하지 않아요. 홈 화면에 추가 후 이용해 보세요.");
+    } else {
+      showToast("알림 설정을 저장했어요. 푸시 등록에 잠시 문제가 있어 다시 시도해 주세요.");
+    }
+  }
+
+  async function handleReminderTimeChange(nextTime) {
+    const safeTime = typeof nextTime === "string" && /^\d{2}:\d{2}$/.test(nextTime) ? nextTime : "06:00";
+    const curEnabled = Boolean(state.qtReminder && state.qtReminder.enabled);
+    state.qtReminder = { enabled: curEnabled, time: safeTime };
+    saveQtReminder(state.qtReminder);
+    renderOverviewCards();
+
+    if (state.currentUser) {
+      await updateReminderTimeInDb(state.currentUser.id, {
+        reminderTime: safeTime,
+        isEnabled: curEnabled
+      });
+    }
+    showToast(`알림 시간을 ${formatKoreanTimeOption(safeTime)}으로 변경했습니다.`);
+  }
+
+  async function handleTestNotification() {
+    const env = detectReminderEnv();
+    if (env.type === "inapp") {
+      showToast("카카오톡 등 인앱 브라우저에서는 알림이 울리지 않아요. 외부 브라우저에서 열어주세요.");
+      return;
+    }
+    if (!("Notification" in window)) {
+      showToast("현재 브라우저에서는 알림 기능을 지원하지 않습니다.");
+      return;
+    }
+
+    let permission = Notification.permission;
+    if (permission === "default") {
+      try {
+        permission = await Notification.requestPermission();
+      } catch {
+        permission = "denied";
+      }
+    }
+
+    if (permission !== "granted") {
+      showToast("알림 권한을 허용해 주셔야 테스트 알림을 받을 수 있어요.");
+      return;
+    }
+
+    const title = "위례교회 한구절 묵상";
+    const options = {
+      body: "매일 설정한 시간에 오늘의 말씀 알림이 도착해요 🌱",
+      icon: "./assets/icon-192.png",
+      badge: "./assets/icon-192.png",
+      tag: "werye-qt-test",
+      data: { url: "./" }
+    };
+
+    try {
+      if ("serviceWorker" in navigator) {
+        const reg = await navigator.serviceWorker.ready;
+        if (reg && typeof reg.showNotification === "function") {
+          await reg.showNotification(title, options);
+          showToast("테스트 알림을 보냈습니다!");
+          return;
+        }
+      }
+      new Notification(title, options);
+      showToast("테스트 알림을 보냈습니다!");
+    } catch {
+      try {
+        new Notification(title, options);
+        showToast("테스트 알림을 보냈습니다!");
+      } catch {
+        showToast("알림 표시 중 오류가 발생했습니다. 기기 알림 설정을 확인해 주세요.");
+      }
+    }
+  }
+
+  function renderProfileView() {
+    if (!myNoteProfileRoot) return;
+
+    const user = state.currentUser;
+    const displayName = user ? getUserDisplayName(user) : "둘러보기 모드";
+    const userEmail = user && user.email ? user.email : "로그인하면 기기 간 기록이 자동 저장돼요";
+    const avatarInitial = user ? (displayName.trim().charAt(0) || "성") : "나";
+
+    const room = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
+    const membership = state.darakbang && state.darakbang.membership ? state.darakbang.membership : null;
+    const isLeader = Boolean(
+      room &&
+        user &&
+        (room.leader_id === user.id || (membership && membership.role === "leader"))
+    );
+    const roleLabel = isLeader ? "순장" : "순원";
+
+    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
+    const env = detectReminderEnv();
+
+    const optionsHtml = REMINDER_TIME_OPTIONS.map(
+      (opt) =>
+        `<option value="${opt.value}"${opt.value === reminder.time ? " selected" : ""}>${escapeHtml(opt.label)}</option>`
+    ).join("");
+
+    myNoteProfileRoot.innerHTML = `
+      <article class="paper-card profile-card">
+        <p class="card-eyebrow">내 프로필</p>
+        <div class="profile-header-row">
+          <div class="profile-avatar${user ? "" : " is-guest"}" aria-hidden="true">${escapeHtml(avatarInitial)}</div>
+          <div class="profile-user-meta">
+            <h3 class="profile-user-name">${escapeHtml(displayName)}</h3>
+            <p class="profile-user-email">${escapeHtml(userEmail)}</p>
+          </div>
+        </div>
+
+        <div class="profile-darakbang-row">
+          <div class="profile-darakbang-info">
+            <span class="profile-darakbang-label">소속 다락방</span>
+            ${
+              room
+                ? `<div class="profile-darakbang-value">
+                     <strong>${escapeHtml(room.name)}</strong>
+                     <span class="profile-role-badge${isLeader ? " is-leader" : ""}">${roleLabel}</span>
+                   </div>`
+                : `<span class="profile-darakbang-empty">소속된 다락방이 없어요</span>`
+            }
+          </div>
+          <button type="button" id="profileOpenDarakbangBtn" class="profile-link-btn">
+            ${room ? "다락방 가기 →" : "다락방 참여하기 →"}
+          </button>
+        </div>
+
+        <button type="button" id="profileAuthActionBtn" class="profile-auth-btn${user ? " is-logout" : " is-login"}">
+          ${user ? "로그아웃" : "로그인 / 회원가입"}
+        </button>
+      </article>
+
+      <article class="paper-card profile-card">
+        <div class="reminder-header-row">
+          <div class="reminder-title-wrap">
+            <p class="card-eyebrow" style="margin-bottom:4px;">한구절 묵상 매일 알림</p>
+            <p class="reminder-subtitle">원하는 시간에 오늘의 말씀을 받아보세요</p>
+          </div>
+          <label class="reminder-toggle-switch" aria-label="한구절 묵상 매일 알림 켜기/끄기">
+            <input type="checkbox" id="qtReminderToggle"${reminder.enabled ? " checked" : ""} />
+            <span class="reminder-toggle-slider" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="reminder-time-row">
+          <label class="reminder-time-label" for="qtReminderTimeSelect">알림 받을 시간</label>
+          <select id="qtReminderTimeSelect" class="reminder-time-select" aria-label="알림 받을 시간 선택">
+            ${optionsHtml}
+          </select>
+        </div>
+
+        <button type="button" id="qtReminderTestBtn" class="reminder-test-btn">
+          🔔 테스트 알림 보내보기
+        </button>
+
+        <p class="reminder-env-notice${env.type !== "normal" ? " is-warn" : ""}">
+          ${escapeHtml(env.message)}
+        </p>
+      </article>
+    `;
+
+    const openDarakbangBtn = document.getElementById("profileOpenDarakbangBtn");
+    if (openDarakbangBtn) {
+      openDarakbangBtn.addEventListener("click", () => {
+        if (typeof onOpenDarakbang === "function") onOpenDarakbang();
+      });
+    }
+
+    const authActionBtn = document.getElementById("profileAuthActionBtn");
+    if (authActionBtn) {
+      authActionBtn.addEventListener("click", () => {
+        if (state.currentUser) {
+          if (typeof onSignOut === "function") onSignOut();
+        } else {
+          if (typeof onOpenAuth === "function") onOpenAuth("login");
+        }
+      });
+    }
+
+    const reminderToggle = document.getElementById("qtReminderToggle");
+    if (reminderToggle) {
+      reminderToggle.addEventListener("change", () => {
+        handleReminderToggle(reminderToggle.checked, reminderToggle);
+      });
+    }
+
+    const reminderTimeSelect = document.getElementById("qtReminderTimeSelect");
+    if (reminderTimeSelect) {
+      reminderTimeSelect.addEventListener("change", () => {
+        handleReminderTimeChange(reminderTimeSelect.value);
+      });
+    }
+
+    const reminderTestBtn = document.getElementById("qtReminderTestBtn");
+    if (reminderTestBtn) {
+      reminderTestBtn.addEventListener("click", () => {
+        handleTestNotification();
+      });
+    }
+  }
+
   function renderNotesTab() {
     renderOverviewCards();
     applyNoteSectionVisibility();
@@ -599,13 +1000,15 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       renderKrvView();
     } else if (activeNoteSection === "werye") {
       renderWeryeView();
+    } else if (activeNoteSection === "profile") {
+      renderProfileView();
     }
   }
 
   overviewTabs.forEach((tab) => {
     tab.addEventListener("click", () => {
       const next = tab.dataset.noteSection;
-      if (next !== "qt" && next !== "krv" && next !== "werye") return;
+      if (next !== "qt" && next !== "krv" && next !== "werye" && next !== "profile") return;
       activeNoteSection = next;
       applyNoteSectionVisibility();
       if (activeNoteSection === "qt") {
@@ -614,6 +1017,8 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
         renderKrvView();
       } else if (activeNoteSection === "werye") {
         renderWeryeView();
+      } else if (activeNoteSection === "profile") {
+        renderProfileView();
       }
     });
   });

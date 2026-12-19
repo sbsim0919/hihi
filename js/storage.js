@@ -1,4 +1,4 @@
-import { showToast } from "./utils.js";
+import { showToast } from "./utils.js?v=32";
 
 export const STORAGE_KEYS = {
   theme: "qt_app_theme",
@@ -10,7 +10,8 @@ export const STORAGE_KEYS = {
   activePlanId: "qt_app_active_plan_id",
   hideInstallBanner: "qt_app_hide_install_banner",
   guestMode: "qt_app_guest_mode",
-  weryeProgress: "qt_app_werye_progress_v1"
+  weryeProgress: "qt_app_werye_progress_v1",
+  qtReminder: "qt_app_qt_reminder_v1"
 };
 
 let warnedStorageError = false;
@@ -134,6 +135,36 @@ export function loadWeryeProgress() {
 
 export function saveWeryeProgress(progressMap) {
   return writeStorage(STORAGE_KEYS.weryeProgress, JSON.stringify(progressMap || {}));
+}
+
+export function loadQtReminder() {
+  const fallback = { enabled: false, time: "06:00" };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEYS.qtReminder);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return fallback;
+    const timeStr = typeof parsed.time === "string" && /^\d{2}:\d{2}$/.test(parsed.time)
+      ? parsed.time
+      : "06:00";
+    return {
+      enabled: Boolean(parsed.enabled),
+      time: timeStr
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+export function saveQtReminder({ enabled, time }) {
+  const safeTime = typeof time === "string" && /^\d{2}:\d{2}$/.test(time) ? time : "06:00";
+  return writeStorage(
+    STORAGE_KEYS.qtReminder,
+    JSON.stringify({
+      enabled: Boolean(enabled),
+      time: safeTime
+    })
+  );
 }
 
 export function hasAnyRecordActivity(rec) {

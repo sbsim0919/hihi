@@ -1,4 +1,4 @@
-import { escapeHtml, showToast } from "./utils.js";
+import { escapeHtml, showToast } from "./utils.js?v=32";
 import {
   getUserDisplayName,
   fetchMyDarakbang,
@@ -13,7 +13,7 @@ import {
   togglePostPrayReaction,
   addPostComment,
   deletePostComment
-} from "./supabaseSync.js?v=22";
+} from "./supabaseSync.js?v=32";
 
 export function createDarakbangModule(state, callbacks = {}) {
   const rootEl = document.getElementById("darakbangRoot");

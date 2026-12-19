@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=31" />
+  <link rel="stylesheet" href="styles.css?v=32" />
 </head>
 <body>
   <div class="app-shell">
@@ -92,13 +92,8 @@
       </nav>
     </header>
 
-    <!-- 스크롤 시 자연스럽게 올라가는 상단 보조 바 (계정 상태 + 앱 설치 안내) -->
+    <!-- 스크롤 시 자연스럽게 올라가는 상단 보조 바 (앱 설치 안내) -->
     <div class="top-utility-strip">
-      <div id="accountStatusBar" class="account-status-bar">
-        <span id="accountBarText" class="account-bar-text">둘러보기 모드 · 로그인하면 기기 간 자동 저장</span>
-        <button type="button" id="accountActionBtn" class="account-action-btn is-login">로그인</button>
-      </div>
-
       <div id="installGuideBanner" class="install-banner" role="region" aria-label="앱 설치 안내" hidden>
         <div class="install-banner-main">
           <span class="install-badge" aria-hidden="true">
@@ -350,6 +345,20 @@
               <strong id="overviewWeryeValue" class="mynote-overview-value">0개 참여</strong>
               <span id="overviewWeryeSub" class="mynote-overview-sub">둘러보기</span>
             </button>
+
+            <button
+              type="button"
+              id="myNoteTabProfile"
+              class="mynote-overview-card is-profile"
+              role="tab"
+              aria-selected="false"
+              aria-controls="myNoteProfileView"
+              data-note-section="profile"
+            >
+              <span class="mynote-overview-label">내 정보</span>
+              <strong id="overviewProfileValue" class="mynote-overview-value">둘러보기</strong>
+              <span id="overviewProfileSub" class="mynote-overview-sub is-profile is-off">알림 꺼짐</span>
+            </button>
           </div>
 
           <!-- 상세 뷰 1: 한구절 묵상 -->
@@ -425,6 +434,11 @@
             <button type="button" id="openWeryeGuideFromNotesBtn" class="mynote-werye-guide-btn">
               WE례교회 프로그램 안내 보기 →
             </button>
+          </div>
+
+          <!-- 상세 뷰 4: 내 정보 & 묵상 알림 -->
+          <div id="myNoteProfileView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabProfile" hidden>
+            <div id="myNoteProfileRoot" class="mynote-profile-stack"></div>
           </div>
         </div>
       </section>
@@ -600,6 +614,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=31"></script>
+  <script type="module" src="js/main.js?v=32"></script>
 </body>
 </html>
