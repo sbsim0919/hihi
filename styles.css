@@ -2123,6 +2123,28 @@ html[data-theme="dark"] .install-action-btn.is-primary {
   color: #191714;
 }
 
+.install-action-btn.is-guide {
+  background-color: #1E5E69;
+  border-color: #1E5E69;
+  color: #FFFFFF;
+}
+
+.install-action-btn.is-guide:hover {
+  background-color: #174B54;
+  border-color: #174B54;
+}
+
+html[data-theme="dark"] .install-action-btn.is-guide {
+  background-color: #6CC0CE;
+  border-color: #6CC0CE;
+  color: #132022;
+}
+
+html[data-theme="dark"] .install-action-btn.is-guide:hover {
+  background-color: #82CEDB;
+  border-color: #82CEDB;
+}
+
 .install-action-btn.is-muted {
   color: var(--text-muted);
 }
@@ -4740,62 +4762,252 @@ html[data-theme="dark"] .reminder-toggle-switch input:checked + .reminder-toggle
   outline-offset: 2px;
 }
 
-.reminder-test-btn {
+.profile-install-guide-btn {
   appearance: none;
   width: 100%;
   min-height: 46px;
-  padding: 11px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
   border-radius: 12px;
-  border: 1.5px solid #2A6F7B;
-  background-color: var(--bg-surface);
-  color: #1B4F58;
+  border: 1.5px solid #BBDCE2;
+  background-color: #EDF6F8;
+  color: #164C56;
   font-family: inherit;
   font-size: 0.94rem;
   font-weight: 800;
+  text-align: left;
   cursor: pointer;
-  transition: background-color 0.15s ease, transform 0.1s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
 
-.reminder-test-btn:hover {
-  background-color: #EDF6F8;
+.profile-install-guide-btn:hover {
+  background-color: #E1F0F3;
+  border-color: #93C5CE;
 }
 
-.reminder-test-btn:active {
+.profile-install-guide-btn:active {
   transform: scale(0.99);
 }
 
-html[data-theme="dark"] .reminder-test-btn {
-  border-color: #6CC0CE;
-  color: #B8E6EE;
+.profile-install-guide-btn:focus-visible {
+  outline: 2px solid #2A6F7B;
+  outline-offset: 2px;
 }
 
-html[data-theme="dark"] .reminder-test-btn:hover {
+.profile-install-guide-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.profile-install-guide-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #1E5E69;
+  flex-shrink: 0;
+}
+
+.profile-install-guide-label {
+  word-break: keep-all;
+}
+
+.profile-install-guide-chevron {
+  font-size: 1.25rem;
+  line-height: 1;
+  font-weight: 700;
+  color: #2A6F7B;
+  flex-shrink: 0;
+}
+
+html[data-theme="dark"] .profile-install-guide-btn {
   background-color: #1A2D31;
+  border-color: #365C64;
+  color: #C8EEF4;
 }
 
-.reminder-env-notice {
+html[data-theme="dark"] .profile-install-guide-btn:hover {
+  background-color: #21383D;
+  border-color: #4D828E;
+}
+
+html[data-theme="dark"] .profile-install-guide-icon,
+html[data-theme="dark"] .profile-install-guide-chevron {
+  color: #7ED0DE;
+}
+
+/* ==========================================================================
+   홈 화면 추가 방법 안내 모달 (#installGuideModal)
+   ========================================================================== */
+.install-guide-modal-card {
+  max-width: 410px;
+  max-height: 85vh;
+  overflow-y: auto;
+  padding: 22px 20px 20px;
+}
+
+.install-guide-header {
+  margin-bottom: 14px;
+}
+
+.install-guide-title {
+  margin: 0 0 6px;
+  font-size: 1.125rem;
+  font-weight: 800;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.install-guide-subtitle {
   margin: 0;
-  padding: 11px 13px;
-  border-radius: 11px;
-  background-color: var(--bg-surface-soft);
-  border: 1px solid var(--border);
-  font-size: 0.84rem;
-  font-weight: 600;
+  font-size: 0.88rem;
   line-height: 1.55;
   color: var(--text-secondary);
   word-break: keep-all;
 }
 
-.reminder-env-notice.is-warn {
-  background-color: #FFF6E8;
-  border-color: #E7C696;
-  color: #6A4416;
+.install-os-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  padding: 4px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  background-color: var(--bg-surface-soft);
+  border: 1px solid var(--border);
 }
 
-html[data-theme="dark"] .reminder-env-notice.is-warn {
-  background-color: #322618;
-  border-color: #654C2C;
-  color: #F3D1A0;
+.install-os-tab {
+  appearance: none;
+  min-height: 42px;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 9px;
+  background-color: transparent;
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+  word-break: keep-all;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.install-os-tab.is-active {
+  background-color: #1E5E69;
+  color: #FFFFFF;
+  font-weight: 800;
+  box-shadow: 0 2px 6px rgba(30, 94, 105, 0.22);
+}
+
+html[data-theme="dark"] .install-os-tab.is-active {
+  background-color: #6CC0CE;
+  color: #132022;
+  box-shadow: none;
+}
+
+.install-kakao-tip {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 11px;
+  background-color: #FFF7E4;
+  border: 1px solid #E8CA8F;
+  color: #5C3D0E;
+  font-size: 0.84rem;
+  font-weight: 600;
+  line-height: 1.55;
+  word-break: keep-all;
+}
+
+.install-kakao-tip strong {
+  font-weight: 800;
+  color: #462D07;
+}
+
+html[data-theme="dark"] .install-kakao-tip {
+  background-color: #2E2516;
+  border-color: #66502B;
+  color: #F3D59F;
+}
+
+html[data-theme="dark"] .install-kakao-tip strong {
+  color: #FFE7BA;
+}
+
+.install-os-panel[hidden] {
+  display: none;
+}
+
+.install-steps-list {
+  list-style: none;
+  margin: 0 0 18px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.install-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 12px;
+  background-color: var(--bg-surface-soft);
+  border: 1px solid var(--border);
+}
+
+.install-step-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  background-color: #1E5E69;
+  color: #FFFFFF;
+  font-size: 0.85rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+
+html[data-theme="dark"] .install-step-num {
+  background-color: #6CC0CE;
+  color: #132022;
+}
+
+.install-step-text {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.install-step-text strong {
+  font-weight: 800;
+  color: #154B55;
+}
+
+html[data-theme="dark"] .install-step-text strong {
+  color: #8FE0EE;
+}
+
+.install-step-sub {
+  color: var(--text-muted);
+  font-size: 0.84rem;
+}
+
+.install-guide-close-btn {
+  width: 100%;
+  min-height: 48px;
+  font-size: 0.96rem;
+  font-weight: 800;
 }
 
 html[data-font-size="xl"] .profile-darakbang-row {
@@ -4810,12 +5022,39 @@ html[data-font-size="xl"] .profile-link-btn {
 }
 
 html[data-font-size="xl"] .reminder-time-select,
-html[data-font-size="xl"] .reminder-test-btn,
+html[data-font-size="xl"] .profile-install-guide-btn,
 html[data-font-size="xl"] .profile-auth-btn {
   min-height: 52px;
   font-size: 1.05rem;
 }
 
-html[data-font-size="xl"] .reminder-env-notice {
+html[data-font-size="xl"] .install-guide-title {
+  font-size: 1.32rem;
+}
+
+html[data-font-size="xl"] .install-guide-subtitle {
+  font-size: 1rem;
+}
+
+html[data-font-size="xl"] .install-os-tab {
+  min-height: 46px;
   font-size: 0.96rem;
+}
+
+html[data-font-size="xl"] .install-kakao-tip {
+  font-size: 0.96rem;
+}
+
+html[data-font-size="xl"] .install-step-text {
+  font-size: 1.06rem;
+  line-height: 1.65;
+}
+
+html[data-font-size="xl"] .install-step-sub {
+  font-size: 0.94rem;
+}
+
+html[data-font-size="xl"] .install-guide-close-btn {
+  min-height: 52px;
+  font-size: 1.06rem;
 }

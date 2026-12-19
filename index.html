@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=35" />
+  <link rel="stylesheet" href="styles.css?v=36" />
 </head>
 <body>
   <div class="app-shell">
@@ -107,6 +107,7 @@
         </div>
         <div class="install-banner-actions">
           <button type="button" id="installAppNowBtn" class="install-action-btn is-primary" hidden>바로 추가</button>
+          <button type="button" id="installGuideOpenBtn" class="install-action-btn is-guide">방법 보기</button>
           <button type="button" id="installDismissOnceBtn" class="install-action-btn">닫기</button>
           <button type="button" id="installDismissForeverBtn" class="install-action-btn is-muted">앞으로 보지 않기</button>
         </div>
@@ -667,8 +668,85 @@
     </div>
   </div>
 
+  <!-- 홈 화면 추가 방법 안내 모달 -->
+  <div id="installGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="installGuideModalTitle" hidden>
+    <div class="modal-card install-guide-modal-card">
+      <div class="install-guide-header">
+        <h2 id="installGuideModalTitle" class="modal-title install-guide-title">홈 화면에 추가하는 방법</h2>
+        <p class="install-guide-subtitle">바탕화면에 꺼내두면 매일 앱처럼 바로 열고 알림도 안정적으로 받아요.</p>
+      </div>
+
+      <div class="install-os-tabs" role="tablist" aria-label="기기 선택">
+        <button
+          type="button"
+          id="installOsAndroidBtn"
+          class="install-os-tab is-active"
+          role="tab"
+          aria-selected="true"
+          aria-controls="installOsAndroidPanel"
+        >안드로이드 (갤럭시)</button>
+        <button
+          type="button"
+          id="installOsIosBtn"
+          class="install-os-tab"
+          role="tab"
+          aria-selected="false"
+          aria-controls="installOsIosPanel"
+        >아이폰 (iOS)</button>
+      </div>
+
+      <div class="install-kakao-tip" role="note">
+        💡 카카오톡에서 열었다면 먼저 <strong>Chrome(안드로이드)</strong> 또는 <strong>Safari(아이폰)</strong>로 열어주세요.
+      </div>
+
+      <div id="installOsAndroidPanel" class="install-os-panel" role="tabpanel" aria-labelledby="installOsAndroidBtn">
+        <ol class="install-steps-list">
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">1</span>
+            <p class="install-step-text"><strong>Chrome / 삼성 인터넷</strong> 브라우저로 이 화면을 열어주세요.</p>
+          </li>
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">2</span>
+            <p class="install-step-text">화면 오른쪽 위 <strong>⋮ (메뉴)</strong> 버튼을 눌러주세요. <span class="install-step-sub">(삼성 인터넷은 오른쪽 아래 ≡ 메뉴)</span></p>
+          </li>
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">3</span>
+            <p class="install-step-text">메뉴에서 <strong>홈 화면에 추가 (또는 앱 설치)</strong>를 눌러주세요.</p>
+          </li>
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">4</span>
+            <p class="install-step-text">안내 창이 뜨면 <strong>추가</strong> 버튼을 눌러 바탕화면에 꺼내두세요.</p>
+          </li>
+        </ol>
+      </div>
+
+      <div id="installOsIosPanel" class="install-os-panel" role="tabpanel" aria-labelledby="installOsIosBtn" hidden>
+        <ol class="install-steps-list">
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">1</span>
+            <p class="install-step-text">아이폰 기본 브라우저인 <strong>Safari(사파리)</strong>로 이 화면을 열어주세요.</p>
+          </li>
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">2</span>
+            <p class="install-step-text">화면 <strong>맨 아래 가운데 공유 버튼 (□↑)</strong>을 눌러주세요.</p>
+          </li>
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">3</span>
+            <p class="install-step-text">메뉴를 아래로 내려 <strong>홈 화면에 추가</strong>를 눌러주세요.</p>
+          </li>
+          <li class="install-step-item">
+            <span class="install-step-num" aria-hidden="true">4</span>
+            <p class="install-step-text"><strong>오른쪽 위 추가</strong> 버튼을 누르면 바탕화면에 바로 아이콘이 생겨요.</p>
+          </li>
+        </ol>
+      </div>
+
+      <button type="button" id="closeInstallGuideModalBtn" class="modal-btn modal-btn-primary install-guide-close-btn">확인했어요</button>
+    </div>
+  </div>
+
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=35"></script>
+  <script type="module" src="js/main.js?v=36"></script>
 </body>
 </html>

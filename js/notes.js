@@ -114,7 +114,8 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     ensureWeryeProgramsLoaded = null,
     onOpenAuth = null,
     onSignOut = null,
-    onOpenDarakbang = null
+    onOpenDarakbang = null,
+    onOpenInstallGuide = null
   } = callbacks;
 
   const myNoteMenuSection = document.getElementById("myNoteMenuSection");
@@ -886,61 +887,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     showToast(`알림 시간을 ${formatKoreanTimeOption(safeTime)}으로 변경했습니다.`);
   }
 
-  async function handleTestNotification() {
-    const env = detectReminderEnv();
-    if (env.type === "inapp") {
-      showToast("카카오톡 등 인앱 브라우저에서는 알림이 울리지 않아요. 외부 브라우저에서 열어주세요.");
-      return;
-    }
-    if (!("Notification" in window)) {
-      showToast("현재 브라우저에서는 알림 기능을 지원하지 않습니다.");
-      return;
-    }
-
-    let permission = Notification.permission;
-    if (permission === "default") {
-      try {
-        permission = await Notification.requestPermission();
-      } catch {
-        permission = "denied";
-      }
-    }
-
-    if (permission !== "granted") {
-      showToast("알림 권한을 허용해 주셔야 테스트 알림을 받을 수 있어요.");
-      return;
-    }
-
-    const title = "위례교회 한구절 묵상";
-    const options = {
-      body: "매일 설정한 시간에 오늘의 말씀 알림이 도착해요 🌱",
-      icon: "./assets/icon-192.png",
-      badge: "./assets/icon-192.png",
-      tag: "werye-qt-test",
-      data: { url: "./" }
-    };
-
-    try {
-      if ("serviceWorker" in navigator) {
-        const reg = await navigator.serviceWorker.ready;
-        if (reg && typeof reg.showNotification === "function") {
-          await reg.showNotification(title, options);
-          showToast("테스트 알림을 보냈습니다!");
-          return;
-        }
-      }
-      new Notification(title, options);
-      showToast("테스트 알림을 보냈습니다!");
-    } catch {
-      try {
-        new Notification(title, options);
-        showToast("테스트 알림을 보냈습니다!");
-      } catch {
-        showToast("알림 표시 중 오류가 발생했습니다. 기기 알림 설정을 확인해 주세요.");
-      }
-    }
-  }
-
   function renderProfileView() {
     if (!myNoteProfileRoot) return;
 
@@ -959,7 +905,6 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     const roleLabel = isLeader ? "순장" : "순원";
 
     const reminder = state.qtReminder || { enabled: false, time: "06:00" };
-    const env = detectReminderEnv();
 
     const optionsHtml = REMINDER_TIME_OPTIONS.map(
       (opt) =>
@@ -1018,13 +963,18 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
           </select>
         </div>
 
-        <button type="button" id="qtReminderTestBtn" class="reminder-test-btn">
-          🔔 테스트 알림 보내보기
+        <button type="button" id="openInstallGuideFromProfileBtn" class="profile-install-guide-btn">
+          <span class="profile-install-guide-left">
+            <span class="profile-install-guide-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="2" width="14" height="20" rx="2.5" ry="2.5"></rect>
+                <line x1="12" y1="18" x2="12.01" y2="18"></line>
+              </svg>
+            </span>
+            <span class="profile-install-guide-label">홈 화면 추가 방법 안내</span>
+          </span>
+          <span class="profile-install-guide-chevron" aria-hidden="true">›</span>
         </button>
-
-        <p class="reminder-env-notice${env.type !== "normal" ? " is-warn" : ""}">
-          ${escapeHtml(env.message)}
-        </p>
       </article>
     `;
 
@@ -1060,10 +1010,10 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       });
     }
 
-    const reminderTestBtn = document.getElementById("qtReminderTestBtn");
-    if (reminderTestBtn) {
-      reminderTestBtn.addEventListener("click", () => {
-        handleTestNotification();
+    const openInstallGuideBtn = document.getElementById("openInstallGuideFromProfileBtn");
+    if (openInstallGuideBtn) {
+      openInstallGuideBtn.addEventListener("click", () => {
+        if (typeof onOpenInstallGuide === "function") onOpenInstallGuide();
       });
     }
   }

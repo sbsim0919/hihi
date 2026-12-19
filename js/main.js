@@ -11,7 +11,7 @@ import {
   saveQtReminder
 } from "./storage.js?v=32";
 import { createQtModule } from "./qt.js?v=32";
-import { createNotesModule } from "./notes.js?v=35";
+import { createNotesModule } from "./notes.js?v=36";
 import { createBibleModule } from "./bible.js?v=32";
 import { createAuthModule } from "./auth.js?v=32";
 import { createDarakbangModule } from "./darakbang.js?v=32";
@@ -97,6 +97,9 @@ const notesModule = createNotesModule(
     onOpenDarakbang() {
       applyTab("darakbang");
       window.scrollTo({ top: 0, behavior: "smooth" });
+    },
+    onOpenInstallGuide() {
+      openInstallGuideModal();
     }
   }
 );
@@ -222,12 +225,90 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("focus", refreshIfDateChanged);
 
-// 홈 화면 추가 안내 배너
+// 홈 화면 추가 안내 배너 & OS별 방법 안내 모달
 const installGuideBanner = document.getElementById("installGuideBanner");
 const installAppNowBtn = document.getElementById("installAppNowBtn");
+const installGuideOpenBtn = document.getElementById("installGuideOpenBtn");
 const installDismissOnceBtn = document.getElementById("installDismissOnceBtn");
 const installDismissForeverBtn = document.getElementById("installDismissForeverBtn");
+const installGuideModal = document.getElementById("installGuideModal");
+const installOsAndroidBtn = document.getElementById("installOsAndroidBtn");
+const installOsIosBtn = document.getElementById("installOsIosBtn");
+const installOsAndroidPanel = document.getElementById("installOsAndroidPanel");
+const installOsIosPanel = document.getElementById("installOsIosPanel");
+const closeInstallGuideModalBtn = document.getElementById("closeInstallGuideModalBtn");
 let deferredInstallPrompt = null;
+
+function setInstallGuideOs(os) {
+  const isIos = os === "ios";
+  if (installOsAndroidBtn) {
+    installOsAndroidBtn.classList.toggle("is-active", !isIos);
+    installOsAndroidBtn.setAttribute("aria-selected", String(!isIos));
+  }
+  if (installOsIosBtn) {
+    installOsIosBtn.classList.toggle("is-active", isIos);
+    installOsIosBtn.setAttribute("aria-selected", String(isIos));
+  }
+  if (installOsAndroidPanel) installOsAndroidPanel.hidden = isIos;
+  if (installOsIosPanel) installOsIosPanel.hidden = !isIos;
+}
+
+function openInstallGuideModal() {
+  if (!installGuideModal) return;
+  const ua = (typeof navigator !== "undefined" && navigator.userAgent) || "";
+  const isIos =
+    /iphone|ipad|ipod/i.test(ua) ||
+    (typeof navigator !== "undefined" &&
+      navigator.platform === "MacIntel" &&
+      navigator.maxTouchPoints > 1);
+  setInstallGuideOs(isIos ? "ios" : "android");
+  installGuideModal.hidden = false;
+}
+
+function closeInstallGuideModal() {
+  if (!installGuideModal) return;
+  installGuideModal.hidden = true;
+}
+
+function initInstallGuideModal() {
+  if (!installGuideModal) return;
+
+  if (installGuideOpenBtn) {
+    installGuideOpenBtn.addEventListener("click", () => {
+      openInstallGuideModal();
+    });
+  }
+
+  if (installOsAndroidBtn) {
+    installOsAndroidBtn.addEventListener("click", () => {
+      setInstallGuideOs("android");
+    });
+  }
+
+  if (installOsIosBtn) {
+    installOsIosBtn.addEventListener("click", () => {
+      setInstallGuideOs("ios");
+    });
+  }
+
+  if (closeInstallGuideModalBtn) {
+    closeInstallGuideModalBtn.addEventListener("click", () => {
+      closeInstallGuideModal();
+    });
+  }
+
+  installGuideModal.addEventListener("click", (e) => {
+    if (e.target === installGuideModal) {
+      closeInstallGuideModal();
+    }
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !installGuideModal.hidden) {
+      closeInstallGuideModal();
+    }
+  });
+}
 
 function initInstallGuideBanner() {
   if (!installGuideBanner) return;
@@ -275,6 +356,7 @@ function initInstallGuideBanner() {
   }
 }
 
+initInstallGuideModal();
 initInstallGuideBanner();
 
 // PWA 서비스 워커 등록
