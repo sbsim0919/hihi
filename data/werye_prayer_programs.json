@@ -1,0 +1,24 @@
+{
+  "verse": "한 사람이면 패하겠거니와 두 사람이면 맞설 수 있나니 세 겹 줄은 쉽게 끊어지지 아니하느니라",
+  "verse_ref": "전도서 4:12",
+  "programs": [
+    {
+      "id": "build-up-2027-threefold",
+      "title": "2027 BUILD UP 21 DAYS",
+      "subtitle": "기도의 삼겹줄",
+      "location": "조이홀(3층)",
+      "schedule": "1월 6일 · 13일 · 20일 (매주 수요일) · 오후 7:00~8:00 / 9:30~10:30",
+      "description": "세 사람이 한 조를 이루어 감사·말씀·기도로 함께 세워져 가는 공동체 기도 프로그램입니다.",
+      "steps": [
+        "첫 번째 줄: 함께 성경읽기",
+        "두 번째 줄: 기도제목 나누기",
+        "세 번째 줄: 서로를 위해 기도하기"
+      ],
+      "note": "함께 기도할 성도님을 아직 정하지 못하신 분도 신청하실 수 있으며, 교회에서 기도의 삼겹줄을 맺어 드립니다.",
+      "is_open": true,
+      "status_label": "신청 중",
+      "closed_message": "현재 신청 기간이 아닙니다. 다음 개설 시 안내됩니다.",
+      "apply_url": "https://docs.google.com/forms/d/e/1FAIpQLSfRG_-drLKFAGJDs0uTczoHQVcTGZI0vXKD7PU2Mc2T2twh9w/viewform"
+    }
+  ]
+}

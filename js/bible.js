@@ -54,12 +54,15 @@ export function createBibleModule(state) {
   const bibleMenuSection = document.getElementById("bibleMenuSection");
   const heroBibleKrvBtn = document.getElementById("heroBibleKrvBtn");
   const heroBibleWeryeBtn = document.getElementById("heroBibleWeryeBtn");
+  const heroPrayerWeryeBtn = document.getElementById("heroPrayerWeryeBtn");
   const heroKrvMeta = document.getElementById("heroKrvMeta");
   const heroWeryeMeta = document.getElementById("heroWeryeMeta");
   const bibleKrvSection = document.getElementById("bibleKrvSection");
   const bibleWeryeSection = document.getElementById("bibleWeryeSection");
+  const biblePrayerSection = document.getElementById("biblePrayerSection");
   const bibleBackBtns = document.querySelectorAll("[data-bible-back]");
   const weryeProgramsRoot = document.getElementById("weryeProgramsRoot");
+  const weryePrayerRoot = document.getElementById("weryePrayerRoot");
 
   const bookCache = new Map();
   const customPlanDaysCache = new Map();
@@ -70,6 +73,8 @@ export function createBibleModule(state) {
   let bibleSubView = "menu";
   let weryeProgramsData = null;
   let weryeProgramsPromise = null;
+  let weryePrayerData = null;
+  let weryePrayerPromise = null;
 
   function getScopeChapters(scope) {
     if (!state.bibleMeta.length) return [];
@@ -586,16 +591,161 @@ export function createBibleModule(state) {
       : [];
   }
 
+  function formatPrayerStepHtml(stepText, index) {
+    const numSymbols = ["①", "②", "③", "④", "⑤"];
+    const badge = numSymbols[index] || String(index + 1);
+    const raw = String(stepText || "").trim();
+    const colonIdx = raw.indexOf(":");
+    if (colonIdx > 0 && colonIdx < raw.length - 1) {
+      const label = raw.slice(0, colonIdx).trim();
+      const body = raw.slice(colonIdx + 1).trim();
+      return `
+        <li class="prayer-step-item">
+          <span class="prayer-step-badge" aria-hidden="true">${badge}</span>
+          <span class="prayer-step-text"><strong class="prayer-step-label">${escapeHtml(label)}</strong> · ${escapeHtml(body)}</span>
+        </li>
+      `;
+    }
+    return `
+      <li class="prayer-step-item">
+        <span class="prayer-step-badge" aria-hidden="true">${badge}</span>
+        <span class="prayer-step-text">${escapeHtml(raw)}</span>
+      </li>
+    `;
+  }
+
+  function renderWeryePrayerPrograms(data) {
+    if (!weryePrayerRoot) return;
+    const programs = Array.isArray(data && data.programs) ? data.programs : [];
+    const verseText =
+      (data && data.verse) ||
+      "한 사람이면 패하겠거니와 두 사람이면 맞설 수 있나니 세 겹 줄은 쉽게 끊어지지 아니하느니라";
+    const verseRef = (data && data.verse_ref) || "전도서 4:12";
+
+    const cardsHtml = programs
+      .map((p) => {
+        const isOpen = Boolean(p.is_open);
+        const statusClass = isOpen ? "is-status-open" : "is-status-closed";
+        const statusLabel = isOpen ? (p.status_label || "신청 중") : "신청 기간 아님";
+        const applyUrl = safeExternalUrl(p.apply_url);
+        const closedMsg = p.closed_message || "현재 신청 기간이 아닙니다. 다음 개설 시 안내됩니다.";
+        const displayTitle = p.subtitle ? `${p.title} · ${p.subtitle}` : (p.title || "");
+        const steps = Array.isArray(p.steps) ? p.steps : [];
+
+        const stepsHtml = steps.length
+          ? `
+            <ol class="prayer-steps-list" aria-label="진행 방식">
+              ${steps.map((step, idx) => formatPrayerStepHtml(step, idx)).join("")}
+            </ol>
+          `
+          : "";
+
+        const noteHtml = p.note
+          ? `<p class="prayer-note-text">${escapeHtml(p.note)}</p>`
+          : "";
+
+        const actionHtml = isOpen && applyUrl
+          ? `
+            <div class="werye-card-actions">
+              <a href="${escapeHtml(applyUrl)}" target="_blank" rel="noopener noreferrer" class="werye-apply-btn">
+                <span>참여 신청하기 (구글 폼)</span>
+                <span class="werye-btn-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+          `
+          : `
+            <div class="werye-card-actions">
+              <div class="werye-closed-box" role="status">
+                <strong class="werye-closed-title">현재 신청 중이 아닙니다</strong>
+                <p class="werye-closed-msg">${escapeHtml(closedMsg)}</p>
+              </div>
+            </div>
+          `;
+
+        return `
+          <article class="paper-card werye-program-card ${statusClass}">
+            <div class="werye-card-meta-row">
+              <span class="werye-status-badge ${isOpen ? "is-open" : "is-closed"}">
+                ${isOpen ? `<span class="werye-status-dot" aria-hidden="true"></span><span>${escapeHtml(statusLabel)}</span>` : `<span>${escapeHtml(statusLabel)}</span>`}
+              </span>
+              ${p.location ? `<span class="werye-channel-text">${escapeHtml(p.location)}</span>` : ""}
+            </div>
+
+            <div class="werye-card-body">
+              <h3 class="werye-program-title">${escapeHtml(displayTitle)}</h3>
+              ${p.schedule ? `<p class="werye-program-subline">${escapeHtml(p.schedule)}</p>` : ""}
+              ${p.description ? `<p class="werye-program-desc">${escapeHtml(p.description)}</p>` : ""}
+              ${stepsHtml}
+              ${noteHtml}
+            </div>
+
+            ${actionHtml}
+          </article>
+        `;
+      })
+      .join("");
+
+    weryePrayerRoot.innerHTML = `
+      <article class="paper-card werye-verse-banner is-prayer">
+        <div class="werye-banner-top">
+          <span class="werye-banner-eyebrow">WE례교회 기도</span>
+        </div>
+        <blockquote class="werye-banner-quote">“${escapeHtml(verseText)}”</blockquote>
+        <p class="werye-banner-ref">${escapeHtml(verseRef)}</p>
+      </article>
+      ${cardsHtml}
+    `;
+  }
+
+  async function ensureWeryePrayerLoaded() {
+    if (weryePrayerData) {
+      renderWeryePrayerPrograms(weryePrayerData);
+      return weryePrayerData;
+    }
+    if (weryePrayerPromise) {
+      await weryePrayerPromise;
+      return weryePrayerData;
+    }
+
+    weryePrayerPromise = (async () => {
+      try {
+        const res = await fetch("data/werye_prayer_programs.json?v=37");
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        weryePrayerData = json;
+        renderWeryePrayerPrograms(weryePrayerData);
+      } catch {
+        if (weryePrayerRoot) {
+          weryePrayerRoot.innerHTML = `
+            <div class="paper-card">
+              <p class="card-eyebrow">안내</p>
+              <p class="card-body">위례교회 기도 프로그램 정보를 불러오지 못했습니다. 네트워크 연결을 확인한 뒤 다시 시도해 주세요.</p>
+            </div>
+          `;
+        }
+      } finally {
+        weryePrayerPromise = null;
+      }
+    })();
+
+    await weryePrayerPromise;
+    return weryePrayerData;
+  }
+
   function setBibleSubView(nextView, { scrollTop = true } = {}) {
-    const safeView = nextView === "krv" || nextView === "werye" ? nextView : "menu";
+    const safeView =
+      nextView === "krv" || nextView === "werye" || nextView === "prayer" ? nextView : "menu";
     bibleSubView = safeView;
 
     if (bibleMenuSection) bibleMenuSection.hidden = safeView !== "menu";
     if (bibleKrvSection) bibleKrvSection.hidden = safeView !== "krv";
     if (bibleWeryeSection) bibleWeryeSection.hidden = safeView !== "werye";
+    if (biblePrayerSection) biblePrayerSection.hidden = safeView !== "prayer";
 
     if (safeView === "werye") {
       ensureWeryeProgramsLoaded();
+    } else if (safeView === "prayer") {
+      ensureWeryePrayerLoaded();
     } else if (safeView === "krv") {
       ensureBibleLoaded();
     }
@@ -618,6 +768,12 @@ export function createBibleModule(state) {
   if (heroBibleWeryeBtn) {
     heroBibleWeryeBtn.addEventListener("click", () => {
       setBibleSubView("werye");
+    });
+  }
+
+  if (heroPrayerWeryeBtn) {
+    heroPrayerWeryeBtn.addEventListener("click", () => {
+      setBibleSubView("prayer");
     });
   }
 
@@ -960,6 +1116,10 @@ export function createBibleModule(state) {
     setBibleSubView("werye", { scrollTop: true });
   }
 
+  function openPrayerView() {
+    setBibleSubView("prayer", { scrollTop: true });
+  }
+
   return {
     ensureBibleLoaded,
     renderBibleTab,
@@ -967,8 +1127,10 @@ export function createBibleModule(state) {
     openPassageRef,
     openKrvPlan,
     openWeryeView,
+    openPrayerView,
     getWeryePrograms,
     ensureWeryeProgramsLoaded,
+    ensureWeryePrayerLoaded,
     showBibleMenu
   };
 }

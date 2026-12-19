@@ -3181,6 +3181,19 @@ html[data-theme="dark"] .qt-share-darakbang-row {
   outline-offset: 2px;
 }
 
+.bible-menu-card.is-prayer {
+  border-color: #E0C9D5;
+}
+
+.bible-menu-card.is-prayer:hover {
+  box-shadow: 0 10px 24px rgba(124, 63, 98, 0.14);
+}
+
+.bible-menu-card.is-prayer:focus-visible {
+  outline: 2.5px solid #7C3F62;
+  outline-offset: 2px;
+}
+
 html[data-theme="dark"] .bible-menu-card {
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.34);
 }
@@ -3199,6 +3212,14 @@ html[data-theme="dark"] .bible-menu-card.is-werye {
 
 html[data-theme="dark"] .bible-menu-card.is-werye:focus-visible {
   outline-color: #46B07D;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer {
+  border-color: #4F3343;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer:focus-visible {
+  outline-color: #C984A9;
 }
 
 .bible-menu-media {
@@ -3365,6 +3386,16 @@ html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-chip {
   color: #8BE3B6;
 }
 
+.bible-menu-card.is-prayer .bible-menu-chip {
+  background-color: #F7EDF2;
+  color: #6B3052;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer .bible-menu-chip {
+  background-color: rgba(201, 132, 169, 0.16);
+  color: #ECC0D7;
+}
+
 .bible-menu-cta {
   display: inline-flex;
   align-items: center;
@@ -3398,6 +3429,16 @@ html[data-theme="dark"] .bible-menu-card.is-krv .bible-menu-cta {
 html[data-theme="dark"] .bible-menu-card.is-werye .bible-menu-cta {
   background-color: #46B07D;
   color: #0E1F16;
+}
+
+.bible-menu-card.is-prayer .bible-menu-cta {
+  background-color: #7C3F62;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .bible-menu-card.is-prayer .bible-menu-cta {
+  background-color: #C984A9;
+  color: #1C1017;
 }
 
 .bible-menu-card:hover .bible-menu-cta {
@@ -3528,6 +3569,27 @@ html[data-theme="dark"] .paper-card.werye-verse-banner {
   background: linear-gradient(145deg, #1B3B2B 0%, #132B1F 100%);
   border-color: #2E5B44;
   box-shadow: 0 8px 22px rgba(0, 0, 0, 0.36);
+}
+
+.paper-card.werye-verse-banner.is-prayer {
+  background: linear-gradient(145deg, #6B3052 0%, #4D1F3A 100%);
+  border-color: #562341;
+  color: #FBF4F7;
+  box-shadow: 0 8px 22px rgba(77, 31, 58, 0.22);
+}
+
+.paper-card.werye-verse-banner.is-prayer .werye-banner-eyebrow {
+  color: #F2C9DF;
+}
+
+.paper-card.werye-verse-banner.is-prayer .werye-banner-ref {
+  color: #EBC0D7;
+}
+
+html[data-theme="dark"] .paper-card.werye-verse-banner.is-prayer {
+  background: linear-gradient(145deg, #4B2239 0%, #331626 100%);
+  border-color: #6B3654;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.38);
 }
 
 /* WE례교회 4개 프로그램 카드 (상태 기반 색상 통일: 신청 중=초록 / 미신청=짙은 주황) */
@@ -3757,6 +3819,87 @@ html[data-theme="dark"] .werye-closed-title {
 
 html[data-theme="dark"] .werye-closed-msg {
   color: #DFC2A7;
+}
+
+/* 기도 · WE례교회 3겹 줄 진행 방식 & 안내 문구 */
+.prayer-steps-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background-color: #FBF6F8;
+  border: 1px solid #ECDBE4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+html[data-theme="dark"] .prayer-steps-list {
+  background-color: rgba(201, 132, 169, 0.08);
+  border-color: rgba(201, 132, 169, 0.22);
+}
+
+.prayer-step-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--fs-body);
+  line-height: 1.5;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.prayer-step-badge {
+  flex-shrink: 0;
+  font-size: 1.02em;
+  font-weight: 800;
+  line-height: 1.45;
+  color: #7C3F62;
+}
+
+html[data-theme="dark"] .prayer-step-badge {
+  color: #E2A6C6;
+}
+
+.prayer-step-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.prayer-step-label {
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.prayer-note-text {
+  margin: 8px 0 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background-color: var(--bg-surface-soft);
+  border-left: 3px solid #7C3F62;
+  font-size: var(--fs-note);
+  line-height: 1.55;
+  color: var(--text-secondary);
+  word-break: keep-all;
+}
+
+html[data-theme="dark"] .prayer-note-text {
+  border-left-color: #C984A9;
+}
+
+html[data-font-size="xl"] .prayer-steps-list {
+  padding: 14px;
+  gap: 10px;
+}
+
+html[data-font-size="xl"] .prayer-step-item {
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+html[data-font-size="xl"] .prayer-note-text {
+  font-size: 1rem;
+  line-height: 1.65;
 }
 
 /* ==========================================================================

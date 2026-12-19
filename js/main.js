@@ -12,7 +12,7 @@ import {
 } from "./storage.js?v=32";
 import { createQtModule } from "./qt.js?v=32";
 import { createNotesModule } from "./notes.js?v=36";
-import { createBibleModule } from "./bible.js?v=32";
+import { createBibleModule } from "./bible.js?v=37";
 import { createAuthModule } from "./auth.js?v=32";
 import { createDarakbangModule } from "./darakbang.js?v=32";
 import { fetchUserAllData, fetchUserReminderSetting } from "./supabaseSync.js?v=32";
