@@ -3187,20 +3187,6 @@ html[data-theme="dark"] .bible-menu-card.is-werye:focus-visible {
   background-color: var(--bg-surface-soft);
 }
 
-.bible-menu-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to bottom,
-    rgba(24, 19, 14, 0.42) 0%,
-    rgba(24, 19, 14, 0.12) 48%,
-    rgba(24, 19, 14, 0) 100%
-  );
-  pointer-events: none;
-  z-index: 1;
-}
-
 .bible-menu-banner-img {
   width: 100%;
   height: 100%;
