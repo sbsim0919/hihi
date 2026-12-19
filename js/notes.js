@@ -117,15 +117,15 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     onOpenDarakbang = null
   } = callbacks;
 
-  const overviewTabs = document.querySelectorAll(".mynote-overview-card[data-note-section]");
-  const overviewQtValue = document.getElementById("overviewQtValue");
-  const overviewQtBar = document.getElementById("overviewQtBar");
-  const overviewKrvValue = document.getElementById("overviewKrvValue");
-  const overviewKrvBar = document.getElementById("overviewKrvBar");
-  const overviewWeryeValue = document.getElementById("overviewWeryeValue");
-  const overviewWeryeSub = document.getElementById("overviewWeryeSub");
-  const overviewProfileValue = document.getElementById("overviewProfileValue");
-  const overviewProfileSub = document.getElementById("overviewProfileSub");
+  const myNoteMenuSection = document.getElementById("myNoteMenuSection");
+  const menuCards = document.querySelectorAll(".mynote-menu-card[data-note-section]");
+  const notesBackBtns = document.querySelectorAll('[data-notes-back="menu"]');
+  const overviewProfileBadge = document.getElementById("overviewProfileBadge");
+  const overviewProfileAlarmChip = document.getElementById("overviewProfileAlarmChip");
+  const overviewQtBadge = document.getElementById("overviewQtBadge");
+  const overviewQtStreakChip = document.getElementById("overviewQtStreakChip");
+  const overviewKrvBadge = document.getElementById("overviewKrvBadge");
+  const overviewWeryeBadge = document.getElementById("overviewWeryeBadge");
 
   const myNoteQtView = document.getElementById("myNoteQtView");
   const myNoteKrvView = document.getElementById("myNoteKrvView");
@@ -150,7 +150,7 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   const notesMonthProgressPct = document.getElementById("notesMonthProgressPct");
   const notesMonthProgressFill = document.getElementById("notesMonthProgressFill");
 
-  let activeNoteSection = "qt"; // "qt" | "krv" | "werye"
+  let activeNoteSection = "menu"; // "menu" | "profile" | "qt" | "krv" | "werye"
   let notesViewMode = "calendar"; // "calendar" | "list"
   let loadingWeryeForNotes = false;
 
@@ -201,13 +201,28 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   }
 
   function renderOverviewCards() {
-    const { completedCount, monthPct } = getCurrentMonthQtStats();
-    if (overviewQtValue) overviewQtValue.textContent = `${completedCount}일`;
-    if (overviewQtBar) overviewQtBar.style.width = `${Math.min(100, monthPct)}%`;
+    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
+    if (overviewProfileBadge) {
+      overviewProfileBadge.textContent = state.currentUser
+        ? `${getUserDisplayName(state.currentUser)}님`
+        : "둘러보기 중";
+    }
+    if (overviewProfileAlarmChip) {
+      overviewProfileAlarmChip.textContent = reminder.enabled
+        ? `알림 ${formatKoreanTimePadded(reminder.time)}`
+        : "알림 꺼짐";
+      overviewProfileAlarmChip.classList.toggle("is-muted", !reminder.enabled);
+    }
+
+    const { completedCount } = getCurrentMonthQtStats();
+    const streakDays = calcStreakDays(state.qtRecords);
+    if (overviewQtBadge) overviewQtBadge.textContent = `이번 달 ${completedCount}일`;
+    if (overviewQtStreakChip) overviewQtStreakChip.textContent = `연속 ${streakDays}일`;
 
     const krv = getActiveKrvProgress();
-    if (overviewKrvValue) overviewKrvValue.textContent = formatShortPct(krv.done, krv.total);
-    if (overviewKrvBar) overviewKrvBar.style.width = `${krv.pct}%`;
+    if (overviewKrvBadge) {
+      overviewKrvBadge.textContent = `${formatShortPct(krv.done, krv.total)} 진행`;
+    }
 
     const todayIso = getTodayLocalIso();
     const progressMap = state.weryeProgress || {};
@@ -217,44 +232,55 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       (item) => Array.isArray(item.checkedDates) && item.checkedDates.includes(todayIso)
     ).length;
 
-    if (overviewWeryeValue) {
-      overviewWeryeValue.textContent = `${joinedCount}개 참여`;
-    }
-    if (overviewWeryeSub) {
+    if (overviewWeryeBadge) {
       if (joinedCount === 0) {
-        overviewWeryeSub.textContent = "둘러보기";
+        overviewWeryeBadge.textContent = "참여 전";
       } else if (todayDoneCount >= joinedCount) {
-        overviewWeryeSub.textContent = `오늘 ${todayDoneCount}/${joinedCount} ✓`;
+        overviewWeryeBadge.textContent = `${joinedCount}개 참여 · 오늘 ✓`;
       } else {
-        overviewWeryeSub.textContent = `오늘 ${todayDoneCount}/${joinedCount}`;
+        overviewWeryeBadge.textContent = `${joinedCount}개 참여 · 오늘 ${todayDoneCount}/${joinedCount}`;
       }
-    }
-
-    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
-    if (overviewProfileValue) {
-      overviewProfileValue.textContent = state.currentUser
-        ? getUserDisplayName(state.currentUser)
-        : "둘러보기";
-    }
-    if (overviewProfileSub) {
-      overviewProfileSub.textContent = reminder.enabled
-        ? `알림 ${formatKoreanTimePadded(reminder.time)}`
-        : "알림 꺼짐";
-      overviewProfileSub.classList.toggle("is-off", !reminder.enabled);
     }
   }
 
   function applyNoteSectionVisibility() {
-    overviewTabs.forEach((tab) => {
-      const isSelected = tab.dataset.noteSection === activeNoteSection;
-      tab.classList.toggle("is-active", isSelected);
-      tab.setAttribute("aria-selected", String(isSelected));
-    });
-
+    if (myNoteMenuSection) myNoteMenuSection.hidden = activeNoteSection !== "menu";
+    if (myNoteProfileView) myNoteProfileView.hidden = activeNoteSection !== "profile";
     if (myNoteQtView) myNoteQtView.hidden = activeNoteSection !== "qt";
     if (myNoteKrvView) myNoteKrvView.hidden = activeNoteSection !== "krv";
     if (myNoteWeryeView) myNoteWeryeView.hidden = activeNoteSection !== "werye";
-    if (myNoteProfileView) myNoteProfileView.hidden = activeNoteSection !== "profile";
+  }
+
+  function setActiveSection(section, { scrollTop = true } = {}) {
+    if (
+      section !== "menu" &&
+      section !== "profile" &&
+      section !== "qt" &&
+      section !== "krv" &&
+      section !== "werye"
+    ) {
+      return;
+    }
+    activeNoteSection = section;
+    applyNoteSectionVisibility();
+    if (activeNoteSection === "menu") {
+      renderOverviewCards();
+    } else if (activeNoteSection === "profile") {
+      renderProfileView();
+    } else if (activeNoteSection === "qt") {
+      renderQtView();
+    } else if (activeNoteSection === "krv") {
+      renderKrvView();
+    } else if (activeNoteSection === "werye") {
+      renderWeryeView();
+    }
+    if (scrollTop) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }
+
+  function showNotesMenu() {
+    setActiveSection("menu", { scrollTop: true });
   }
 
   async function handleDeleteQtRecord(dateStr) {
@@ -995,8 +1021,9 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   function renderNotesTab() {
     renderOverviewCards();
     applyNoteSectionVisibility();
-    renderQtView();
-    if (activeNoteSection === "krv") {
+    if (activeNoteSection === "qt") {
+      renderQtView();
+    } else if (activeNoteSection === "krv") {
       renderKrvView();
     } else if (activeNoteSection === "werye") {
       renderWeryeView();
@@ -1005,21 +1032,15 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     }
   }
 
-  overviewTabs.forEach((tab) => {
-    tab.addEventListener("click", () => {
-      const next = tab.dataset.noteSection;
-      if (next !== "qt" && next !== "krv" && next !== "werye" && next !== "profile") return;
-      activeNoteSection = next;
-      applyNoteSectionVisibility();
-      if (activeNoteSection === "qt") {
-        renderQtView();
-      } else if (activeNoteSection === "krv") {
-        renderKrvView();
-      } else if (activeNoteSection === "werye") {
-        renderWeryeView();
-      } else if (activeNoteSection === "profile") {
-        renderProfileView();
-      }
+  menuCards.forEach((card) => {
+    card.addEventListener("click", () => {
+      setActiveSection(card.dataset.noteSection, { scrollTop: true });
+    });
+  });
+
+  notesBackBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      setActiveSection("menu", { scrollTop: true });
     });
   });
 
@@ -1065,5 +1086,5 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     });
   }
 
-  return { renderNotesTab };
+  return { renderNotesTab, showNotesMenu };
 }

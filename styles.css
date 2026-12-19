@@ -3738,252 +3738,377 @@ html[data-theme="dark"] .werye-closed-msg {
 }
 
 /* ==========================================================================
-   나의노트 — 3대 영성 습관 통합 대시보드 (요약·전환 카드 & 상세 뷰)
+   나의노트 — 2단계 풀와이드 4카드 슬림 매거진 허브 & 상세 뷰
    ========================================================================== */
-.mynote-overview-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 10px;
+.mynote-menu-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
 
-.mynote-overview-card {
+.mynote-menu-stack[hidden] {
+  display: none !important;
+}
+
+.mynote-menu-card {
   appearance: none;
   position: relative;
-  min-width: 0;
-  min-height: 92px;
-  padding: 12px 9px 11px;
-  border-radius: 15px;
+  width: 100%;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  overflow: hidden;
+  border-radius: 18px;
+  padding: 18px 16px 15px;
   border: 1.5px solid var(--border);
   background-color: var(--bg-surface);
   color: var(--text-primary);
-  font-family: inherit;
-  text-align: left;
+  box-shadow: 0 5px 16px rgba(43, 37, 32, 0.07);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  gap: 5px;
-  cursor: pointer;
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.12s ease, box-shadow 0.15s ease;
+  gap: 8px;
+  transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
 
-.mynote-overview-card:active {
-  transform: scale(0.98);
+.mynote-menu-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background-color: var(--accent);
 }
 
-.mynote-overview-card:focus-visible {
-  outline: 2px solid var(--accent);
+.mynote-menu-card:active {
+  transform: scale(0.99);
+}
+
+.mynote-menu-card:focus-visible {
+  outline: 2.5px solid var(--accent);
   outline-offset: 2px;
 }
 
-.mynote-overview-label {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  line-height: 1.25;
-  color: var(--text-secondary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+html[data-theme="dark"] .mynote-menu-card {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.34);
 }
 
-.mynote-overview-value {
-  display: block;
-  font-size: 1.12rem;
-  font-weight: 800;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-  color: var(--text-primary);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* 4색 테마: 상단 4px 컬러 띠 & 카드 테두리 */
+.mynote-menu-card.is-profile {
+  border-color: #C4DFE4;
 }
 
-.mynote-overview-sub {
-  display: block;
-  font-size: 0.74rem;
-  font-weight: 700;
-  line-height: 1.2;
-  color: #1F6F47;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.mynote-menu-card.is-profile::before {
+  background-color: #2A6F7B;
 }
 
-html[data-theme="dark"] .mynote-overview-sub {
-  color: #6FD39F;
+.mynote-menu-card.is-profile:hover {
+  box-shadow: 0 8px 20px rgba(42, 111, 123, 0.14);
 }
 
-.mynote-overview-sub.is-profile {
-  color: #2A6F7B;
+.mynote-menu-card.is-profile:focus-visible {
+  outline-color: #2A6F7B;
 }
 
-.mynote-overview-sub.is-profile.is-off {
-  color: var(--text-muted);
+.mynote-menu-card.is-qt {
+  border-color: #CBD9E8;
 }
 
-html[data-theme="dark"] .mynote-overview-sub.is-profile {
-  color: #6CC0CE;
-}
-
-html[data-theme="dark"] .mynote-overview-sub.is-profile.is-off {
-  color: var(--text-muted);
-}
-
-.mynote-mini-bar {
-  display: block;
-  width: 100%;
-  height: 5px;
-  border-radius: 999px;
-  background-color: var(--bg-surface-soft);
-  overflow: hidden;
-}
-
-.mynote-mini-bar-fill {
-  display: block;
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.25s ease;
-}
-
-.mynote-mini-bar-fill.is-qt {
+.mynote-menu-card.is-qt::before {
   background-color: #355370;
 }
 
-.mynote-mini-bar-fill.is-krv {
+.mynote-menu-card.is-qt:hover {
+  box-shadow: 0 8px 20px rgba(53, 83, 112, 0.14);
+}
+
+.mynote-menu-card.is-qt:focus-visible {
+  outline-color: #355370;
+}
+
+.mynote-menu-card.is-krv {
+  border-color: #E2D3BE;
+}
+
+.mynote-menu-card.is-krv::before {
   background-color: #7A5229;
 }
 
-html[data-theme="dark"] .mynote-mini-bar-fill.is-qt {
+.mynote-menu-card.is-krv:hover {
+  box-shadow: 0 8px 20px rgba(122, 82, 41, 0.14);
+}
+
+.mynote-menu-card.is-krv:focus-visible {
+  outline-color: #7A5229;
+}
+
+.mynote-menu-card.is-werye {
+  border-color: #C5E2D2;
+}
+
+.mynote-menu-card.is-werye::before {
+  background-color: #2D8659;
+}
+
+.mynote-menu-card.is-werye:hover {
+  box-shadow: 0 8px 20px rgba(45, 134, 89, 0.14);
+}
+
+.mynote-menu-card.is-werye:focus-visible {
+  outline-color: #2D8659;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-profile {
+  border-color: #27484F;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-profile::before {
+  background-color: #6CC0CE;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-profile:focus-visible {
+  outline-color: #6CC0CE;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-qt {
+  border-color: #2E3F53;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-qt::before {
   background-color: #8AB4DC;
 }
 
-html[data-theme="dark"] .mynote-mini-bar-fill.is-krv {
+html[data-theme="dark"] .mynote-menu-card.is-qt:focus-visible {
+  outline-color: #8AB4DC;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-krv {
+  border-color: #4A3B2C;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-krv::before {
   background-color: #DFB47E;
 }
 
-/* 영역별 활성 색상 (슬레이트 네이비 / 웜 브라운 / 위례 포레스트 그린) */
-.mynote-overview-card.is-qt.is-active {
-  background: linear-gradient(180deg, #EFF4FA 0%, #E3ECF6 100%);
-  border-color: #355370;
-  box-shadow: 0 4px 12px rgba(53, 83, 112, 0.16);
+html[data-theme="dark"] .mynote-menu-card.is-krv:focus-visible {
+  outline-color: #DFB47E;
 }
 
-.mynote-overview-card.is-qt.is-active .mynote-overview-label,
-.mynote-overview-card.is-qt.is-active .mynote-overview-value {
+html[data-theme="dark"] .mynote-menu-card.is-werye {
+  border-color: #2B4E3C;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-werye::before {
+  background-color: #5FD094;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-werye:focus-visible {
+  outline-color: #5FD094;
+}
+
+/* 카드 상단 행 (제목 + 상태 배지) */
+.mynote-menu-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.mynote-menu-title {
+  margin: 0;
+  font-size: var(--fs-title);
+  font-weight: 800;
+  line-height: 1.28;
+  letter-spacing: -0.02em;
+  color: var(--text-primary);
+  word-break: keep-all;
+}
+
+.mynote-status-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.mynote-menu-card.is-profile .mynote-status-pill {
+  background-color: #E7F4F6;
+  color: #1D555F;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-profile .mynote-status-pill {
+  background-color: rgba(108, 192, 206, 0.18);
+  color: #AEE5EE;
+}
+
+.mynote-menu-card.is-qt .mynote-status-pill {
+  background-color: #EBF1F8;
   color: #263E57;
 }
 
-.mynote-overview-card.is-krv.is-active {
-  background: linear-gradient(180deg, #FBF4EA 0%, #F4E6D2 100%);
-  border-color: #7A5229;
-  box-shadow: 0 4px 12px rgba(122, 82, 41, 0.16);
-}
-
-.mynote-overview-card.is-krv.is-active .mynote-overview-label,
-.mynote-overview-card.is-krv.is-active .mynote-overview-value {
-  color: #5C3C1B;
-}
-
-.mynote-overview-card.is-werye.is-active {
-  background: linear-gradient(180deg, #ECF8F1 0%, #DCF1E5 100%);
-  border-color: #2D8659;
-  box-shadow: 0 4px 12px rgba(45, 134, 89, 0.16);
-}
-
-.mynote-overview-card.is-werye.is-active .mynote-overview-label,
-.mynote-overview-card.is-werye.is-active .mynote-overview-value {
-  color: #1D613F;
-}
-
-.mynote-overview-card.is-profile.is-active {
-  background: linear-gradient(180deg, #EDF6F8 0%, #DFEFF2 100%);
-  border-color: #2A6F7B;
-  box-shadow: 0 4px 12px rgba(42, 111, 123, 0.16);
-}
-
-.mynote-overview-card.is-profile.is-active .mynote-overview-label,
-.mynote-overview-card.is-profile.is-active .mynote-overview-value {
-  color: #1B4F58;
-}
-
-html[data-theme="dark"] .mynote-overview-card.is-qt.is-active {
-  background: linear-gradient(180deg, #212C3A 0%, #1B2430 100%);
-  border-color: #8AB4DC;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
-}
-
-html[data-theme="dark"] .mynote-overview-card.is-qt.is-active .mynote-overview-label,
-html[data-theme="dark"] .mynote-overview-card.is-qt.is-active .mynote-overview-value {
+html[data-theme="dark"] .mynote-menu-card.is-qt .mynote-status-pill {
+  background-color: rgba(138, 180, 220, 0.18);
   color: #C7DFF6;
 }
 
-html[data-theme="dark"] .mynote-overview-card.is-krv.is-active {
-  background: linear-gradient(180deg, #32281D 0%, #292017 100%);
-  border-color: #DFB47E;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+.mynote-menu-card.is-krv .mynote-status-pill {
+  background-color: #F7EFE2;
+  color: #6F4518;
 }
 
-html[data-theme="dark"] .mynote-overview-card.is-krv.is-active .mynote-overview-label,
-html[data-theme="dark"] .mynote-overview-card.is-krv.is-active .mynote-overview-value {
-  color: #F4D8B2;
+html[data-theme="dark"] .mynote-menu-card.is-krv .mynote-status-pill {
+  background-color: rgba(223, 180, 126, 0.18);
+  color: #F0CCA0;
 }
 
-html[data-theme="dark"] .mynote-overview-card.is-werye.is-active {
-  background: linear-gradient(180deg, #1B3025 0%, #15261D 100%);
-  border-color: #5FD094;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+.mynote-menu-card.is-werye .mynote-status-pill {
+  background-color: #E8F6EE;
+  color: #195E3B;
 }
 
-html[data-theme="dark"] .mynote-overview-card.is-werye.is-active .mynote-overview-label,
-html[data-theme="dark"] .mynote-overview-card.is-werye.is-active .mynote-overview-value {
-  color: #B4EED0;
+html[data-theme="dark"] .mynote-menu-card.is-werye .mynote-status-pill {
+  background-color: rgba(95, 208, 148, 0.18);
+  color: #A2EBBE;
 }
 
-html[data-theme="dark"] .mynote-overview-card.is-profile.is-active {
-  background: linear-gradient(180deg, #1A2D31 0%, #142327 100%);
-  border-color: #6CC0CE;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.34);
+/* 서브카피 */
+.mynote-menu-subtitle {
+  margin: 0;
+  font-size: var(--fs-note);
+  line-height: 1.48;
+  color: var(--text-secondary);
+  word-break: keep-all;
 }
 
-html[data-theme="dark"] .mynote-overview-card.is-profile.is-active .mynote-overview-label,
-html[data-theme="dark"] .mynote-overview-card.is-profile.is-active .mynote-overview-value {
-  color: #B8E6EE;
+/* 핵심 칩 3개 */
+.mynote-menu-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
 }
 
-/* 아주 크게(xl) 글씨 크기에서는 1열 가로형 컴팩트 행으로 자동 전환 */
-html[data-font-size="xl"] .mynote-overview-grid {
-  grid-template-columns: 1fr;
-  gap: 8px;
-}
-
-html[data-font-size="xl"] .mynote-overview-card {
-  min-height: 58px;
-  padding: 12px 14px;
-  flex-direction: row;
+.mynote-menu-chip {
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  word-break: keep-all;
 }
 
-html[data-font-size="xl"] .mynote-overview-label {
-  font-size: 1rem;
-  flex: 1;
+.mynote-menu-card.is-profile .mynote-menu-chip {
+  background-color: #EEF7F8;
+  color: #1F5B66;
 }
 
-html[data-font-size="xl"] .mynote-overview-value {
-  font-size: 1.18rem;
-  flex-shrink: 0;
+html[data-theme="dark"] .mynote-menu-card.is-profile .mynote-menu-chip {
+  background-color: rgba(108, 192, 206, 0.14);
+  color: #9EDCE6;
 }
 
-html[data-font-size="xl"] .mynote-mini-bar {
-  width: 64px;
-  flex-shrink: 0;
+.mynote-menu-card.is-profile .mynote-menu-chip.is-muted {
+  background-color: var(--bg-surface-soft);
+  color: var(--text-muted);
 }
 
-html[data-font-size="xl"] .mynote-overview-sub {
-  font-size: 0.92rem;
-  flex-shrink: 0;
+.mynote-menu-card.is-qt .mynote-menu-chip {
+  background-color: #F0F4F9;
+  color: #2B4561;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-qt .mynote-menu-chip {
+  background-color: rgba(138, 180, 220, 0.14);
+  color: #BDD8F3;
+}
+
+.mynote-menu-card.is-krv .mynote-menu-chip {
+  background-color: #F7EFE2;
+  color: #6F4518;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-krv .mynote-menu-chip {
+  background-color: rgba(223, 180, 126, 0.14);
+  color: #F0CCA0;
+}
+
+.mynote-menu-card.is-werye .mynote-menu-chip {
+  background-color: #ECF6F0;
+  color: #1A5E3B;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-werye .mynote-menu-chip {
+  background-color: rgba(95, 208, 148, 0.14);
+  color: #9BE8BE;
+}
+
+/* 솔리드 CTA 버튼 */
+.mynote-menu-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 4px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 0.94rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  transition: filter 0.15s ease;
+}
+
+.mynote-menu-card:hover .mynote-menu-cta {
+  filter: brightness(1.05);
+}
+
+.mynote-menu-card.is-profile .mynote-menu-cta {
+  background-color: #2A6F7B;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-profile .mynote-menu-cta {
+  background-color: #6CC0CE;
+  color: #0E2024;
+}
+
+.mynote-menu-card.is-qt .mynote-menu-cta {
+  background-color: #355370;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-qt .mynote-menu-cta {
+  background-color: #8AB4DC;
+  color: #0F1A24;
+}
+
+.mynote-menu-card.is-krv .mynote-menu-cta {
+  background-color: #7A5229;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-krv .mynote-menu-cta {
+  background-color: #DFB47E;
+  color: #1D160E;
+}
+
+.mynote-menu-card.is-werye .mynote-menu-cta {
+  background-color: #2D8659;
+  color: #FFFFFF;
+}
+
+html[data-theme="dark"] .mynote-menu-card.is-werye .mynote-menu-cta {
+  background-color: #5FD094;
+  color: #0E1F16;
 }
 
 /* 상세 뷰 컨테이너 */

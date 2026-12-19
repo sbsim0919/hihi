@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=33" />
+  <link rel="stylesheet" href="styles.css?v=34" />
 </head>
 <body>
   <div class="app-shell">
@@ -53,6 +53,16 @@
 
       <nav class="top-nav" role="tablist" aria-label="주요 메뉴">
         <div class="top-nav-track">
+          <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            <span>나의노트</span>
+          </button>
+
           <button type="button" id="tab-qt" class="nav-tab is-active" role="tab" aria-selected="true" aria-controls="panel-qt" data-tab="qt">
             <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
@@ -67,16 +77,6 @@
               <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
             </svg>
             <span>성경읽기</span>
-          </button>
-
-          <button type="button" id="tab-notes" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-notes" data-tab="notes">
-            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-              <line x1="16" y1="2" x2="16" y2="6"></line>
-              <line x1="8" y1="2" x2="8" y2="6"></line>
-              <line x1="3" y1="10" x2="21" y2="10"></line>
-            </svg>
-            <span>나의노트</span>
           </button>
 
           <button type="button" id="tab-darakbang" class="nav-tab" role="tab" aria-selected="false" aria-controls="panel-darakbang" data-tab="darakbang">
@@ -289,74 +289,83 @@
         </div>
       </section>
 
-      <!-- 탭 3: 나의노트 (3대 영성 습관 통합 대시보드) -->
+      <!-- 탭 3: 나의노트 (2단계 4카드 슬림 매거진 허브) -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
-          <!-- 최상단 3단 요약·전환 카드 -->
-          <div id="myNoteOverviewGrid" class="mynote-overview-grid" role="tablist" aria-label="나의노트 영역 선택">
-            <button
-              type="button"
-              id="myNoteTabQt"
-              class="mynote-overview-card is-qt is-active"
-              role="tab"
-              aria-selected="true"
-              aria-controls="myNoteQtView"
-              data-note-section="qt"
-            >
-              <span class="mynote-overview-label">한구절 묵상</span>
-              <strong id="overviewQtValue" class="mynote-overview-value">0일</strong>
-              <span class="mynote-mini-bar" aria-hidden="true">
-                <span id="overviewQtBar" class="mynote-mini-bar-fill is-qt" style="width: 0%;"></span>
-              </span>
+          <!-- 1단계: 나의노트 4카드 선택 화면 -->
+          <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="나의노트 메뉴 선택">
+            <button type="button" id="myNoteTabProfile" class="mynote-menu-card is-profile" data-note-section="profile">
+              <div class="mynote-menu-head">
+                <h2 class="mynote-menu-title">내 정보</h2>
+                <span id="overviewProfileBadge" class="mynote-status-pill">둘러보기 중</span>
+              </div>
+              <p class="mynote-menu-subtitle">내 계정과 소속 다락방, 매일 묵상 알림을 관리해요</p>
+              <div class="mynote-menu-chips">
+                <span class="mynote-menu-chip">계정 관리</span>
+                <span class="mynote-menu-chip">소속 다락방</span>
+                <span id="overviewProfileAlarmChip" class="mynote-menu-chip">알림 꺼짐</span>
+              </div>
+              <span class="mynote-menu-cta">내 정보 · 알림 설정 →</span>
             </button>
 
-            <button
-              type="button"
-              id="myNoteTabKrv"
-              class="mynote-overview-card is-krv"
-              role="tab"
-              aria-selected="false"
-              aria-controls="myNoteKrvView"
-              data-note-section="krv"
-            >
-              <span class="mynote-overview-label">성경통독</span>
-              <strong id="overviewKrvValue" class="mynote-overview-value">0%</strong>
-              <span class="mynote-mini-bar" aria-hidden="true">
-                <span id="overviewKrvBar" class="mynote-mini-bar-fill is-krv" style="width: 0%;"></span>
-              </span>
+            <button type="button" id="myNoteTabQt" class="mynote-menu-card is-qt" data-note-section="qt">
+              <div class="mynote-menu-head">
+                <h2 class="mynote-menu-title">한구절 묵상</h2>
+                <span id="overviewQtBadge" class="mynote-status-pill">이번 달 0일</span>
+              </div>
+              <p class="mynote-menu-subtitle">날짜별 묵상 달력과 내가 적은 은혜 기록을 돌아봐요</p>
+              <div class="mynote-menu-chips">
+                <span class="mynote-menu-chip">묵상 달력</span>
+                <span class="mynote-menu-chip">필사·노트 보관함</span>
+                <span id="overviewQtStreakChip" class="mynote-menu-chip">연속 0일</span>
+              </div>
+              <span class="mynote-menu-cta">묵상 기록 보기 →</span>
             </button>
 
-            <button
-              type="button"
-              id="myNoteTabWerye"
-              class="mynote-overview-card is-werye"
-              role="tab"
-              aria-selected="false"
-              aria-controls="myNoteWeryeView"
-              data-note-section="werye"
-            >
-              <span class="mynote-overview-label">WE례교회</span>
-              <strong id="overviewWeryeValue" class="mynote-overview-value">0개 참여</strong>
-              <span id="overviewWeryeSub" class="mynote-overview-sub">둘러보기</span>
+            <button type="button" id="myNoteTabKrv" class="mynote-menu-card is-krv" data-note-section="krv">
+              <div class="mynote-menu-head">
+                <h2 class="mynote-menu-title">성경통독</h2>
+                <span id="overviewKrvBadge" class="mynote-status-pill">0% 진행</span>
+              </div>
+              <p class="mynote-menu-subtitle">진행 중인 성경통독표의 진도와 완료 일차를 확인해요</p>
+              <div class="mynote-menu-chips">
+                <span class="mynote-menu-chip">365일 통독표</span>
+                <span class="mynote-menu-chip">내 맞춤 계획</span>
+                <span class="mynote-menu-chip">이어 읽기</span>
+              </div>
+              <span class="mynote-menu-cta">성경통독 현황 보기 →</span>
             </button>
 
-            <button
-              type="button"
-              id="myNoteTabProfile"
-              class="mynote-overview-card is-profile"
-              role="tab"
-              aria-selected="false"
-              aria-controls="myNoteProfileView"
-              data-note-section="profile"
-            >
-              <span class="mynote-overview-label">내 정보</span>
-              <strong id="overviewProfileValue" class="mynote-overview-value">둘러보기</strong>
-              <span id="overviewProfileSub" class="mynote-overview-sub is-profile is-off">알림 꺼짐</span>
+            <button type="button" id="myNoteTabWerye" class="mynote-menu-card is-werye" data-note-section="werye">
+              <div class="mynote-menu-head">
+                <h2 class="mynote-menu-title">WE례교회</h2>
+                <span id="overviewWeryeBadge" class="mynote-status-pill">참여 전</span>
+              </div>
+              <p class="mynote-menu-subtitle">교회 성경읽기 프로그램 참여와 오늘의 읽기 체크를 해요</p>
+              <div class="mynote-menu-chips">
+                <span class="mynote-menu-chip">참여 프로그램</span>
+                <span class="mynote-menu-chip">오늘 읽기 체크</span>
+                <span class="mynote-menu-chip">누적 일수</span>
+              </div>
+              <span class="mynote-menu-cta">WE례교회 기록 보기 →</span>
             </button>
           </div>
 
-          <!-- 상세 뷰 1: 한구절 묵상 -->
-          <div id="myNoteQtView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabQt">
+          <!-- 2단계 상세 뷰 1: 내 정보 & 묵상 알림 -->
+          <div id="myNoteProfileView" class="mynote-detail-section" hidden>
+            <div class="bible-subview-bar">
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
+              <span class="bible-subview-label">내 정보</span>
+            </div>
+            <div id="myNoteProfileRoot" class="mynote-profile-stack"></div>
+          </div>
+
+          <!-- 2단계 상세 뷰 2: 한구절 묵상 -->
+          <div id="myNoteQtView" class="mynote-detail-section" hidden>
+            <div class="bible-subview-bar">
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
+              <span class="bible-subview-label">한구절 묵상</span>
+            </div>
             <article id="notesSummaryCard" class="paper-card notes-summary-card">
               <div class="card-header-row">
                 <p class="card-eyebrow">한구절 묵상 기록</p>
@@ -417,22 +426,25 @@
             <article id="notesDetailCard" class="paper-card"></article>
           </div>
 
-          <!-- 상세 뷰 2: 성경통독 · 개역한글판 -->
-          <div id="myNoteKrvView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabKrv" hidden>
+          <!-- 2단계 상세 뷰 3: 성경통독 · 개역한글판 -->
+          <div id="myNoteKrvView" class="mynote-detail-section" hidden>
+            <div class="bible-subview-bar">
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
+              <span class="bible-subview-label">성경통독</span>
+            </div>
             <div id="myNoteKrvList" class="mynote-krv-stack"></div>
           </div>
 
-          <!-- 상세 뷰 3: WE례교회 성경읽기 -->
-          <div id="myNoteWeryeView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabWerye" hidden>
+          <!-- 2단계 상세 뷰 4: WE례교회 성경읽기 -->
+          <div id="myNoteWeryeView" class="mynote-detail-section" hidden>
+            <div class="bible-subview-bar">
+              <button type="button" class="bible-back-btn" data-notes-back="menu">← 나의노트 메뉴로</button>
+              <span class="bible-subview-label">WE례교회</span>
+            </div>
             <div id="myNoteWeryeList" class="mynote-werye-stack"></div>
             <button type="button" id="openWeryeGuideFromNotesBtn" class="mynote-werye-guide-btn">
               WE례교회 프로그램 안내 보기 →
             </button>
-          </div>
-
-          <!-- 상세 뷰 4: 내 정보 & 묵상 알림 -->
-          <div id="myNoteProfileView" class="mynote-detail-section" role="tabpanel" aria-labelledby="myNoteTabProfile" hidden>
-            <div id="myNoteProfileRoot" class="mynote-profile-stack"></div>
           </div>
         </div>
       </section>
@@ -608,6 +620,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=33"></script>
+  <script type="module" src="js/main.js?v=34"></script>
 </body>
 </html>
