@@ -118,14 +118,20 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
   } = callbacks;
 
   const myNoteMenuSection = document.getElementById("myNoteMenuSection");
-  const menuCards = document.querySelectorAll(".mynote-menu-card[data-note-section]");
+  const menuCards = document.querySelectorAll(".mynote-hub-card[data-note-section]");
   const notesBackBtns = document.querySelectorAll('[data-notes-back="menu"]');
-  const overviewProfileBadge = document.getElementById("overviewProfileBadge");
-  const overviewProfileAlarmChip = document.getElementById("overviewProfileAlarmChip");
-  const overviewQtBadge = document.getElementById("overviewQtBadge");
-  const overviewQtStreakChip = document.getElementById("overviewQtStreakChip");
-  const overviewKrvBadge = document.getElementById("overviewKrvBadge");
-  const overviewWeryeBadge = document.getElementById("overviewWeryeBadge");
+  const overviewQtMetric = document.getElementById("overviewQtMetric");
+  const overviewQtSub = document.getElementById("overviewQtSub");
+  const overviewQtProgressFill = document.getElementById("overviewQtProgressFill");
+  const overviewKrvMetric = document.getElementById("overviewKrvMetric");
+  const overviewKrvSub = document.getElementById("overviewKrvSub");
+  const overviewKrvProgressFill = document.getElementById("overviewKrvProgressFill");
+  const overviewWeryeDot = document.getElementById("overviewWeryeDot");
+  const overviewWeryeMetricText = document.getElementById("overviewWeryeMetricText");
+  const overviewWeryeSub = document.getElementById("overviewWeryeSub");
+  const overviewProfileDot = document.getElementById("overviewProfileDot");
+  const overviewProfileMetricText = document.getElementById("overviewProfileMetricText");
+  const overviewProfileSub = document.getElementById("overviewProfileSub");
 
   const myNoteQtView = document.getElementById("myNoteQtView");
   const myNoteKrvView = document.getElementById("myNoteKrvView");
@@ -171,11 +177,13 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     if (custom) {
       const total = Math.max(1, Number(custom.totalDays) || 1);
       const done = Array.isArray(custom.doneDays) ? custom.doneDays.length : 0;
-      return { done, total, pct: Math.min(100, (done / total) * 100) };
+      const rawTitle = (custom.title || "맞춤 통독").trim();
+      const shortTitle = rawTitle.length > 14 ? `${rawTitle.slice(0, 14)}…` : rawTitle;
+      return { done, total, pct: Math.min(100, (done / total) * 100), shortTitle };
     }
     const total = (state.readingPlanDays && state.readingPlanDays.length) || 365;
     const done = state.bibleDoneSet ? state.bibleDoneSet.size : 0;
-    return { done, total, pct: Math.min(100, (done / total) * 100) };
+    return { done, total, pct: Math.min(100, (done / total) * 100), shortTitle: "365일 통독표" };
   }
 
   function getCurrentMonthQtStats() {
@@ -200,30 +208,42 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
     return { ym, monthEntries, completedCount, copyDoneCount, noteCount, totalMonthDays, monthPct };
   }
 
+  function setStatusDotState(dotEl, stateClass) {
+    if (!dotEl) return;
+    dotEl.classList.remove("is-done", "is-pending", "is-idle");
+    dotEl.classList.add(stateClass);
+  }
+
   function renderOverviewCards() {
-    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
-    if (overviewProfileBadge) {
-      overviewProfileBadge.textContent = state.currentUser
-        ? `${getUserDisplayName(state.currentUser)}님`
-        : "둘러보기 중";
-    }
-    if (overviewProfileAlarmChip) {
-      overviewProfileAlarmChip.textContent = reminder.enabled
-        ? `알림 ${formatKoreanTimePadded(reminder.time)}`
-        : "알림 꺼짐";
-      overviewProfileAlarmChip.classList.toggle("is-muted", !reminder.enabled);
-    }
-
-    const { completedCount } = getCurrentMonthQtStats();
+    // 1. 한구절 묵상
+    const { completedCount, monthPct } = getCurrentMonthQtStats();
     const streakDays = calcStreakDays(state.qtRecords);
-    if (overviewQtBadge) overviewQtBadge.textContent = `이번 달 ${completedCount}일`;
-    if (overviewQtStreakChip) overviewQtStreakChip.textContent = `연속 ${streakDays}일`;
-
-    const krv = getActiveKrvProgress();
-    if (overviewKrvBadge) {
-      overviewKrvBadge.textContent = `${formatShortPct(krv.done, krv.total)} 진행`;
+    if (overviewQtMetric) {
+      overviewQtMetric.textContent = `연속 ${streakDays}일`;
+      overviewQtMetric.classList.toggle("is-highlight", streakDays >= 1);
+    }
+    if (overviewQtSub) {
+      overviewQtSub.textContent =
+        completedCount > 0 ? `이번 달 ${completedCount}일 묵상 완료` : "오늘 첫 묵상을 시작해 보세요";
+    }
+    if (overviewQtProgressFill) {
+      overviewQtProgressFill.style.width = `${Math.min(100, Math.max(0, monthPct))}%`;
     }
 
+    // 2. 성경통독
+    const krv = getActiveKrvProgress();
+    if (overviewKrvMetric) {
+      overviewKrvMetric.textContent = formatShortPct(krv.done, krv.total);
+      overviewKrvMetric.classList.toggle("is-highlight", krv.done > 0);
+    }
+    if (overviewKrvSub) {
+      overviewKrvSub.textContent = `${krv.shortTitle} · ${krv.done} / ${krv.total}일 완료`;
+    }
+    if (overviewKrvProgressFill) {
+      overviewKrvProgressFill.style.width = `${Math.min(100, Math.max(0, krv.pct))}%`;
+    }
+
+    // 3. WE례교회
     const todayIso = getTodayLocalIso();
     const progressMap = state.weryeProgress || {};
     const joinedEntries = Object.values(progressMap).filter((item) => item && item.joined);
@@ -232,13 +252,43 @@ export function createNotesModule(state, onOpenQtDate, onDataChanged, callbacks 
       (item) => Array.isArray(item.checkedDates) && item.checkedDates.includes(todayIso)
     ).length;
 
-    if (overviewWeryeBadge) {
-      if (joinedCount === 0) {
-        overviewWeryeBadge.textContent = "참여 전";
-      } else if (todayDoneCount >= joinedCount) {
-        overviewWeryeBadge.textContent = `${joinedCount}개 참여 · 오늘 ✓`;
+    if (joinedCount === 0) {
+      setStatusDotState(overviewWeryeDot, "is-idle");
+      if (overviewWeryeMetricText) overviewWeryeMetricText.textContent = "참여 전";
+      if (overviewWeryeSub) overviewWeryeSub.textContent = "교회 성경읽기 프로그램";
+    } else if (todayDoneCount >= joinedCount) {
+      setStatusDotState(overviewWeryeDot, "is-done");
+      if (overviewWeryeMetricText) overviewWeryeMetricText.textContent = "오늘 완료";
+      if (overviewWeryeSub) overviewWeryeSub.textContent = `참여 중 ${joinedCount}개 · 오늘 읽기 완료`;
+    } else {
+      const remaining = Math.max(1, joinedCount - todayDoneCount);
+      setStatusDotState(overviewWeryeDot, "is-pending");
+      if (overviewWeryeMetricText) overviewWeryeMetricText.textContent = `오늘 ${remaining}/${joinedCount} 미체크`;
+      if (overviewWeryeSub) overviewWeryeSub.textContent = `참여 중 ${joinedCount}개 · 오늘 체크하기`;
+    }
+
+    // 4. 내 정보
+    const reminder = state.qtReminder || { enabled: false, time: "06:00" };
+    if (reminder.enabled) {
+      setStatusDotState(overviewProfileDot, "is-done");
+      if (overviewProfileMetricText) {
+        overviewProfileMetricText.textContent = `알림 ${formatKoreanTimeOption(reminder.time)}`;
+      }
+    } else {
+      setStatusDotState(overviewProfileDot, "is-idle");
+      if (overviewProfileMetricText) overviewProfileMetricText.textContent = "알림 꺼짐";
+    }
+
+    if (overviewProfileSub) {
+      if (state.currentUser) {
+        const displayName = getUserDisplayName(state.currentUser);
+        const room = state.darakbang && state.darakbang.room ? state.darakbang.room : null;
+        overviewProfileSub.textContent =
+          room && room.name
+            ? `${displayName}님 · ${room.name}`
+            : `${displayName}님 · 계정 및 알림 관리`;
       } else {
-        overviewWeryeBadge.textContent = `${joinedCount}개 참여 · 오늘 ${todayDoneCount}/${joinedCount}`;
+        overviewProfileSub.textContent = "둘러보기 중 · 로그인하고 기록 보관하기";
       }
     }
   }

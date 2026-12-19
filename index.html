@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" href="assets/icon-192.png" type="image/png" />
   <link rel="apple-touch-icon" href="assets/icon-192.png" />
-  <link rel="stylesheet" href="styles.css?v=34" />
+  <link rel="stylesheet" href="styles.css?v=35" />
 </head>
 <body>
   <div class="app-shell">
@@ -289,65 +289,114 @@
         </div>
       </section>
 
-      <!-- 탭 3: 나의노트 (2단계 4카드 슬림 매거진 허브) -->
+      <!-- 탭 3: 나의노트 (모던·미니멀 화이트 허브) -->
       <section id="panel-notes" class="tab-panel" role="tabpanel" aria-labelledby="tab-notes" hidden>
         <div class="notes-stack">
           <!-- 1단계: 나의노트 4카드 선택 화면 -->
           <div id="myNoteMenuSection" class="mynote-menu-stack" aria-label="나의노트 메뉴 선택">
-            <button type="button" id="myNoteTabProfile" class="mynote-menu-card is-profile" data-note-section="profile">
-              <div class="mynote-menu-head">
-                <h2 class="mynote-menu-title">내 정보</h2>
-                <span id="overviewProfileBadge" class="mynote-status-pill">둘러보기 중</span>
-              </div>
-              <p class="mynote-menu-subtitle">내 계정과 소속 다락방, 매일 묵상 알림을 관리해요</p>
-              <div class="mynote-menu-chips">
-                <span class="mynote-menu-chip">계정 관리</span>
-                <span class="mynote-menu-chip">소속 다락방</span>
-                <span id="overviewProfileAlarmChip" class="mynote-menu-chip">알림 꺼짐</span>
-              </div>
-              <span class="mynote-menu-cta">내 정보 · 알림 설정 →</span>
+            <p class="mynote-group-label">나의 말씀 활동</p>
+
+            <button type="button" id="myNoteTabQt" class="mynote-hub-card is-qt" data-note-section="qt">
+              <span class="mynote-hub-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+                  <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+                  <path d="M13 2v7l2.5-1.7L18 9V2"></path>
+                </svg>
+              </span>
+              <span class="mynote-hub-main">
+                <span class="mynote-hub-top">
+                  <span class="mynote-hub-title">한구절 묵상</span>
+                  <span id="overviewQtMetric" class="mynote-hub-metric">연속 0일</span>
+                </span>
+                <p id="overviewQtSub" class="mynote-hub-sub">오늘 첫 묵상을 시작해 보세요</p>
+                <div class="mynote-hub-progress" aria-hidden="true">
+                  <span id="overviewQtProgressFill" class="mynote-hub-progress-fill" style="width: 0%;"></span>
+                </div>
+              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
             </button>
 
-            <button type="button" id="myNoteTabQt" class="mynote-menu-card is-qt" data-note-section="qt">
-              <div class="mynote-menu-head">
-                <h2 class="mynote-menu-title">한구절 묵상</h2>
-                <span id="overviewQtBadge" class="mynote-status-pill">이번 달 0일</span>
-              </div>
-              <p class="mynote-menu-subtitle">날짜별 묵상 달력과 내가 적은 은혜 기록을 돌아봐요</p>
-              <div class="mynote-menu-chips">
-                <span class="mynote-menu-chip">묵상 달력</span>
-                <span class="mynote-menu-chip">필사·노트 보관함</span>
-                <span id="overviewQtStreakChip" class="mynote-menu-chip">연속 0일</span>
-              </div>
-              <span class="mynote-menu-cta">묵상 기록 보기 →</span>
+            <button type="button" id="myNoteTabKrv" class="mynote-hub-card is-krv" data-note-section="krv">
+              <span class="mynote-hub-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path>
+                  <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path>
+                </svg>
+              </span>
+              <span class="mynote-hub-main">
+                <span class="mynote-hub-top">
+                  <span class="mynote-hub-title">성경통독</span>
+                  <span id="overviewKrvMetric" class="mynote-hub-metric">0%</span>
+                </span>
+                <p id="overviewKrvSub" class="mynote-hub-sub">365일 통독표 · 0 / 365일 완료</p>
+                <div class="mynote-hub-progress" aria-hidden="true">
+                  <span id="overviewKrvProgressFill" class="mynote-hub-progress-fill" style="width: 0%;"></span>
+                </div>
+              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
             </button>
 
-            <button type="button" id="myNoteTabKrv" class="mynote-menu-card is-krv" data-note-section="krv">
-              <div class="mynote-menu-head">
-                <h2 class="mynote-menu-title">성경통독</h2>
-                <span id="overviewKrvBadge" class="mynote-status-pill">0% 진행</span>
-              </div>
-              <p class="mynote-menu-subtitle">진행 중인 성경통독표의 진도와 완료 일차를 확인해요</p>
-              <div class="mynote-menu-chips">
-                <span class="mynote-menu-chip">365일 통독표</span>
-                <span class="mynote-menu-chip">내 맞춤 계획</span>
-                <span class="mynote-menu-chip">이어 읽기</span>
-              </div>
-              <span class="mynote-menu-cta">성경통독 현황 보기 →</span>
+            <button type="button" id="myNoteTabWerye" class="mynote-hub-card is-werye" data-note-section="werye">
+              <span class="mynote-hub-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="9" cy="7" r="4"></circle>
+                  <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                </svg>
+              </span>
+              <span class="mynote-hub-main">
+                <span class="mynote-hub-top">
+                  <span class="mynote-hub-title">WE례교회</span>
+                  <span id="overviewWeryeMetric" class="mynote-hub-metric is-dot">
+                    <i id="overviewWeryeDot" class="mynote-status-dot is-idle" aria-hidden="true"></i>
+                    <span id="overviewWeryeMetricText">참여 전</span>
+                  </span>
+                </span>
+                <p id="overviewWeryeSub" class="mynote-hub-sub">교회 성경읽기 프로그램</p>
+              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
             </button>
 
-            <button type="button" id="myNoteTabWerye" class="mynote-menu-card is-werye" data-note-section="werye">
-              <div class="mynote-menu-head">
-                <h2 class="mynote-menu-title">WE례교회</h2>
-                <span id="overviewWeryeBadge" class="mynote-status-pill">참여 전</span>
-              </div>
-              <p class="mynote-menu-subtitle">교회 성경읽기 프로그램 참여와 오늘의 읽기 체크를 해요</p>
-              <div class="mynote-menu-chips">
-                <span class="mynote-menu-chip">참여 프로그램</span>
-                <span class="mynote-menu-chip">오늘 읽기 체크</span>
-                <span class="mynote-menu-chip">누적 일수</span>
-              </div>
-              <span class="mynote-menu-cta">WE례교회 기록 보기 →</span>
+            <div class="mynote-group-divider">
+              <p class="mynote-group-label">계정 및 알림</p>
+            </div>
+
+            <button type="button" id="myNoteTabProfile" class="mynote-hub-card is-profile" data-note-section="profile">
+              <span class="mynote-hub-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </span>
+              <span class="mynote-hub-main">
+                <span class="mynote-hub-top">
+                  <span class="mynote-hub-title">내 정보</span>
+                  <span id="overviewProfileMetric" class="mynote-hub-metric is-dot">
+                    <i id="overviewProfileDot" class="mynote-status-dot is-idle" aria-hidden="true"></i>
+                    <span id="overviewProfileMetricText">알림 꺼짐</span>
+                  </span>
+                </span>
+                <p id="overviewProfileSub" class="mynote-hub-sub">둘러보기 중 · 로그인하고 기록 보관하기</p>
+              </span>
+              <span class="mynote-hub-chevron" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+              </span>
             </button>
           </div>
 
@@ -620,6 +669,6 @@
 
   <div id="appToast" class="app-toast" role="status" aria-live="polite" hidden></div>
 
-  <script type="module" src="js/main.js?v=34"></script>
+  <script type="module" src="js/main.js?v=35"></script>
 </body>
 </html>

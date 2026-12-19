@@ -11,7 +11,7 @@ import {
   saveQtReminder
 } from "./storage.js?v=32";
 import { createQtModule } from "./qt.js?v=32";
-import { createNotesModule } from "./notes.js?v=34";
+import { createNotesModule } from "./notes.js?v=35";
 import { createBibleModule } from "./bible.js?v=32";
 import { createAuthModule } from "./auth.js?v=32";
 import { createDarakbangModule } from "./darakbang.js?v=32";
